@@ -5,10 +5,11 @@ import { computeWordRevealOpacity } from '../utils/portfolioLogic';
 import { TopographicBg } from './TopographicBg';
 
 interface AboutSectionProps {
+  isDark: boolean;
   onNavigate: (sectionId: SectionId) => void;
 }
 
-export const AboutSection: React.FC<AboutSectionProps> = ({ onNavigate }) => {
+export const AboutSection: React.FC<AboutSectionProps> = ({ isDark, onNavigate }) => {
   const sectionRef = useRef<HTMLElement>(null);
   const [progress, setProgress] = useState(0.15);
 
@@ -26,7 +27,6 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ onNavigate }) => {
       if (!el) return;
       const rect = el.getBoundingClientRect();
       const vh = window.innerHeight || 900;
-      // Start illuminating as soon as section enters lower viewport; reach 100% by center
       const raw = (vh * 0.85 - rect.top) / (vh * 0.72);
       setProgress(Math.max(0.05, Math.min(1, raw)));
     };
@@ -45,9 +45,11 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ onNavigate }) => {
       id="about"
       ref={sectionRef}
       aria-label="About Mohamed Ali"
-      className="relative overflow-hidden bg-[#110D24] py-24 text-[#F5F3FF] sm:py-32 lg:py-40"
+      className={`section-perf relative overflow-hidden py-24 transition-colors duration-400 sm:py-32 lg:py-40 ${
+        isDark ? 'bg-[#110D24] text-[#F5F3FF]' : 'bg-[#F6F5FB] text-[#120E1F]'
+      }`}
     >
-      <TopographicBg variant="dark" />
+      <TopographicBg variant={isDark ? 'dark' : 'light'} />
 
       <div className="relative z-10 mx-auto max-w-[1200px] px-5 sm:px-8 lg:px-12">
         <p className="font-display max-w-[1040px] text-[clamp(2rem,4.3vw,3.6rem)] leading-[1.16] font-bold tracking-[-0.025em] [text-wrap:balance]">
@@ -66,40 +68,82 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ onNavigate }) => {
           })}
         </p>
 
-        <div className="mt-16 flex flex-col justify-between gap-10 border-t border-white/12 pt-10 lg:mt-20 lg:flex-row lg:items-end">
+        <div
+          className={`mt-16 flex flex-col justify-between gap-10 border-t pt-10 lg:mt-20 lg:flex-row lg:items-end ${
+            isDark ? 'border-white/12' : 'border-[#120E1F]/12'
+          }`}
+        >
           <dl className="grid grid-cols-1 gap-8 sm:grid-cols-3 sm:gap-10">
             <div>
-              <dt className="text-xs font-medium tracking-wide text-[#A992F5]/75">Studied</dt>
-              <dd className="mt-2 max-w-[210px] text-sm leading-relaxed font-medium text-[#F5F3FF]/92">
+              <dt
+                className={`text-xs font-semibold tracking-wide ${
+                  isDark ? 'text-[#A992F5]/80' : 'text-[#4B22D6]'
+                }`}
+              >
+                Studied
+              </dt>
+              <dd
+                className={`mt-2 max-w-[210px] text-sm leading-relaxed font-medium ${
+                  isDark ? 'text-[#F5F3FF]/92' : 'text-[#120E1F]/88'
+                }`}
+              >
                 {PROFILE.aboutMeta.studied}
               </dd>
             </div>
             <div>
-              <dt className="text-xs font-medium tracking-wide text-[#A992F5]/75">Languages</dt>
-              <dd className="mt-2 max-w-[220px] text-sm leading-relaxed font-medium text-[#F5F3FF]/92">
+              <dt
+                className={`text-xs font-semibold tracking-wide ${
+                  isDark ? 'text-[#A992F5]/80' : 'text-[#4B22D6]'
+                }`}
+              >
+                Languages
+              </dt>
+              <dd
+                className={`mt-2 max-w-[220px] text-sm leading-relaxed font-medium ${
+                  isDark ? 'text-[#F5F3FF]/92' : 'text-[#120E1F]/88'
+                }`}
+              >
                 {PROFILE.aboutMeta.languages}
               </dd>
             </div>
             <div>
-              <dt className="text-xs font-medium tracking-wide text-[#A992F5]/75">Looking for</dt>
-              <dd className="mt-2 max-w-[190px] text-sm leading-relaxed font-medium text-[#F5F3FF]/92">
+              <dt
+                className={`text-xs font-semibold tracking-wide ${
+                  isDark ? 'text-[#A992F5]/80' : 'text-[#4B22D6]'
+                }`}
+              >
+                Looking for
+              </dt>
+              <dd
+                className={`mt-2 max-w-[190px] text-sm leading-relaxed font-medium ${
+                  isDark ? 'text-[#F5F3FF]/92' : 'text-[#120E1F]/88'
+                }`}
+              >
                 {PROFILE.aboutMeta.lookingFor}
               </dd>
             </div>
           </dl>
 
-          <div className="flex flex-wrap items-center gap-3 shrink-0">
+          <div className="flex shrink-0 flex-wrap items-center gap-3">
             <button
               type="button"
               onClick={() => onNavigate('contact')}
-              className="min-h-[44px] whitespace-nowrap rounded-full bg-white px-6 py-2.5 text-sm font-semibold text-[#120E1F] transition-colors duration-200 hover:bg-[#D6CCFF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A992F5]"
+              className={`min-h-[44px] whitespace-nowrap rounded-full px-6 py-2.5 text-sm font-semibold transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4B22D6] ${
+                isDark
+                  ? 'bg-white text-[#120E1F] hover:bg-[#D6CCFF]'
+                  : 'bg-[#120E1F] text-white hover:bg-[#4B22D6]'
+              }`}
             >
               Get in touch
             </button>
             <button
               type="button"
               onClick={triggerCvDownload}
-              className="min-h-[44px] whitespace-nowrap rounded-full border border-white/22 bg-white/5 px-6 py-2.5 text-sm font-medium text-[#F5F3FF] transition-colors duration-200 hover:border-white/45 hover:bg-white/12 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A992F5]"
+              className={`min-h-[44px] whitespace-nowrap rounded-full border px-6 py-2.5 text-sm font-medium transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4B22D6] ${
+                isDark
+                  ? 'border-white/22 bg-white/5 text-[#F5F3FF] hover:border-white/45 hover:bg-white/12'
+                  : 'border-[#120E1F]/20 bg-white text-[#120E1F] hover:border-[#4B22D6] hover:bg-[#F1EDFA]'
+              }`}
             >
               Download CV
             </button>

@@ -19,7 +19,7 @@ const HOODIE_SWATCHES = [
   { name: 'Coral', hex: '#F3A08E', filter: 'hue-rotate(-36deg) saturate(1.15)' },
 ];
 
-export const WorkSection: React.FC = () => {
+export const WorkSection: React.FC<{ isDark: boolean }> = ({ isDark }) => {
   const [activeLexRole, setActiveLexRole] = useState<LexRole>('Lawyer');
   const [activeCardIdx, setActiveCardIdx] = useState<number>(0);
   const [pausedCards, setPausedCards] = useState<Record<string, boolean>>({});
@@ -83,9 +83,10 @@ export const WorkSection: React.FC = () => {
     setPausedCards((prev) => ({ ...prev, [id]: !prev[id] }));
   };
 
-  const activeTint = WORK_PROJECTS[activeCardIdx]?.pageTint ?? '#E9E7F1';
+  const lightTint = WORK_PROJECTS[activeCardIdx]?.pageTint ?? '#EFEBF8';
+  const activeBg = isDark ? '#150F2E' : lightTint;
 
-  // Portal transition math: 1x -> 9x zoom, cross-fades dark #110D24 -> light #E9E7F1
+  // Portal transition math: 1x -> 12x zoom
   const portalScale = 1 + Math.pow(zoomProgress, 1.8) * 11;
   const portalOpacity = zoomProgress > 0.72 ? Math.max(0, 1 - (zoomProgress - 0.72) / 0.28) : 1;
   const portalLightOverlay = Math.max(0, Math.min(1, (zoomProgress - 0.52) / 0.36));
@@ -178,6 +179,8 @@ export const WorkSection: React.FC = () => {
           <img
             src={project.image}
             alt={project.imageAlt ?? `${project.name} preview`}
+            loading="lazy"
+            decoding="async"
             referrerPolicy="no-referrer"
             className={`h-full w-full flex-1 object-cover transition-[filter] duration-500 showcase-motion-playing ${
               isPaused ? 'showcase-motion-paused' : ''
@@ -230,23 +233,27 @@ export const WorkSection: React.FC = () => {
 
   return (
     <section id="work" aria-label="Selected work">
-      {/* Giant Zooming "WORK" Portal Transition from Dark to Light */}
+      {/* Giant Zooming "WORK" Portal Transition */}
       <div
         ref={portalRef}
-        className="relative h-[135vh] bg-[#110D24]"
+        className={`relative h-[130vh] transition-colors duration-400 ${
+          isDark ? 'bg-[#110D24]' : 'bg-[#EFEBF8]'
+        }`}
       >
         <div className="sticky top-0 flex h-screen w-full items-center justify-center overflow-hidden">
-          <TopographicBg variant="dark" />
+          <TopographicBg variant={isDark ? 'dark' : 'light'} />
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 transition-opacity duration-150"
             style={{
-              backgroundColor: activeTint,
+              backgroundColor: activeBg,
               opacity: portalLightOverlay,
             }}
           />
           <h2
-            className="font-display relative z-10 select-none text-[clamp(5.2rem,24vw,20rem)] leading-none font-extrabold tracking-[-0.05em] text-white will-change-transform"
+            className={`font-hero relative z-10 select-none text-[clamp(6.2rem,28vw,22rem)] leading-none font-extrabold tracking-[-0.02em] will-change-transform ${
+              isDark ? 'text-white' : 'text-[#120E1F]'
+            }`}
             style={{
               transform: `scale(${portalScale})`,
               opacity: portalOpacity,
@@ -257,12 +264,12 @@ export const WorkSection: React.FC = () => {
         </div>
       </div>
 
-      {/* Main Sticky Stacking Project Cards Area with Dynamic Background Tint */}
+      {/* Main Sticky Stacking Project Cards Area */}
       <div
         className="relative pb-24 pt-6 transition-colors duration-700 sm:pb-32"
-        style={{ backgroundColor: activeTint }}
+        style={{ backgroundColor: activeBg }}
       >
-        <TopographicBg variant="tinted" tintColor={activeTint} />
+        <TopographicBg variant={isDark ? 'dark' : 'tinted'} tintColor={activeBg} />
 
         <div className="relative z-10 mx-auto max-w-[1260px] px-4 sm:px-8 lg:px-10">
           <div className="space-y-10 sm:space-y-14">
@@ -290,7 +297,6 @@ export const WorkSection: React.FC = () => {
                       filter: isPassed ? 'brightness(0.86)' : 'brightness(1)',
                     }}
                   >
-                    {/* Card Header: Big Name Top-Left, Type Label Top-Right */}
                     <div className="flex flex-wrap items-baseline justify-between gap-3">
                       <h3 className="font-display text-[clamp(2rem,4.4vw,3.6rem)] leading-[1.02] font-extrabold tracking-[-0.03em]">
                         {project.name}
@@ -304,7 +310,6 @@ export const WorkSection: React.FC = () => {
                       </span>
                     </div>
 
-                    {/* Card Body: Left Description/Tech/CTAs + Right Interactive / Visual Showcase */}
                     <div className="mt-7 grid grid-cols-1 items-stretch gap-7 lg:mt-9 lg:grid-cols-12 lg:gap-10">
                       <div className="flex flex-col justify-between gap-6 lg:col-span-4">
                         <div>
@@ -365,11 +370,21 @@ export const WorkSection: React.FC = () => {
 
           {/* More Builds Section */}
           <div className="mt-24 sm:mt-28">
-            <h3 className="font-display text-[clamp(2rem,4vw,3.1rem)] font-extrabold tracking-[-0.03em] text-[#120E1F]">
+            <h3
+              className={`font-display text-[clamp(2rem,4vw,3.1rem)] font-extrabold tracking-[-0.03em] ${
+                isDark ? 'text-white' : 'text-[#120E1F]'
+              }`}
+            >
               More builds
             </h3>
 
-            <div className="mt-8 divide-y divide-[#120E1F]/12 border-y border-[#120E1F]/12">
+            <div
+              className={`mt-8 divide-y border-y ${
+                isDark
+                  ? 'divide-white/12 border-white/12'
+                  : 'divide-[#120E1F]/12 border-[#120E1F]/12'
+              }`}
+            >
               {MORE_BUILDS.map((item) => (
                 <button
                   key={item.id}
@@ -378,25 +393,40 @@ export const WorkSection: React.FC = () => {
                   className="group flex w-full flex-col items-start justify-between gap-5 py-6 text-left transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:translate-x-2 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#4B22D6] sm:flex-row sm:items-center sm:py-7"
                 >
                   <div className="flex flex-1 flex-col gap-2 sm:flex-row sm:items-center sm:gap-10">
-                    <span className="font-display w-48 shrink-0 text-2xl font-extrabold tracking-tight text-[#120E1F] transition-colors duration-200 group-hover:text-[#4B22D6] sm:text-3xl">
+                    <span
+                      className={`font-display w-48 shrink-0 text-2xl font-extrabold tracking-tight transition-colors duration-200 sm:text-3xl ${
+                        isDark
+                          ? 'text-white group-hover:text-[#A992F5]'
+                          : 'text-[#120E1F] group-hover:text-[#4B22D6]'
+                      }`}
+                    >
                       {item.name}
                     </span>
-                    <span className="text-sm text-[#120E1F]/68 sm:text-[15px]">
+                    <span
+                      className={`text-sm sm:text-[15px] ${
+                        isDark ? 'text-[#D6CCFF]/72' : 'text-[#120E1F]/68'
+                      }`}
+                    >
                       {item.summary}
                     </span>
                   </div>
 
                   {/* Thumbnail Preview */}
-                  <div className="h-20 w-36 shrink-0 overflow-hidden rounded-xl border border-[#120E1F]/12 bg-white shadow-sm transition-transform duration-300 group-hover:scale-[1.03] sm:h-22 sm:w-40">
+                  <div
+                    className={`h-20 w-36 shrink-0 overflow-hidden rounded-xl border bg-white shadow-sm transition-transform duration-300 group-hover:scale-[1.03] sm:h-22 sm:w-40 ${
+                      isDark ? 'border-white/15' : 'border-[#120E1F]/12'
+                    }`}
+                  >
                     {item.image ? (
                       <img
                         src={item.image}
                         alt={item.imageAlt}
+                        loading="lazy"
+                        decoding="async"
                         referrerPolicy="no-referrer"
                         className="h-full w-full object-cover"
                       />
                     ) : (
-                      /* Custom monochrome miniature preview for Daniels */
                       <div className="flex h-full w-full flex-col items-center justify-center bg-[#12131A] p-3 text-center text-white">
                         <span className="text-[9px] font-medium tracking-widest text-white/60">
                           Hello

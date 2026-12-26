@@ -145,7 +145,11 @@ export default function App() {
   );
 
   return (
-    <div className="min-h-screen w-full bg-[#E9E7F1] text-[#120E1F] transition-colors duration-500">
+    <div
+      className={`min-h-screen w-full transition-colors duration-400 ${
+        isDark ? 'bg-[#110D24] text-[#F5F3FF]' : 'bg-[#F5F3FB] text-[#120E1F]'
+      }`}
+    >
       <Navbar
         activeSection={activeSection}
         isDark={isDark}
@@ -156,17 +160,17 @@ export default function App() {
       <main>
         <HeroSection isDark={isDark} onNavigate={handleNavigate} />
 
-        {/* Organic hand-drawn wavy edge between Hero and dark About section */}
+        {/* Organic hand-drawn wavy edge between Hero and About */}
         <WavyDivider
-          topColor={isDark ? '#1E1340' : '#E9E7F1'}
-          bottomColor="#110D24"
+          topColor={isDark ? '#26175A' : '#E1DAF3'}
+          bottomColor={isDark ? '#110D24' : '#F6F5FB'}
         />
 
-        <AboutSection onNavigate={handleNavigate} />
-        <SkillsSection onJumpToProject={handleJumpToProject} />
-        <WorkSection />
-        <EducationSection />
-        <ContactFooterSection onNavigate={handleNavigate} />
+        <AboutSection isDark={isDark} onNavigate={handleNavigate} />
+        <SkillsSection isDark={isDark} onJumpToProject={handleJumpToProject} />
+        <WorkSection isDark={isDark} />
+        <EducationSection isDark={isDark} />
+        <ContactFooterSection isDark={isDark} onNavigate={handleNavigate} />
       </main>
     </div>
   );

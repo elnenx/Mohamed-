@@ -13,6 +13,7 @@ import { TopographicBg } from './TopographicBg';
 import { WavyDivider } from './WavyDivider';
 
 interface ContactFooterSectionProps {
+  isDark: boolean;
   onNavigate: (sectionId: SectionId) => void;
 }
 
@@ -45,7 +46,10 @@ const SocialGlyph: React.FC<{ icon: 'linkedin' | 'github' | 'telegram' | 'instag
   }
 };
 
-export const ContactFooterSection: React.FC<ContactFooterSectionProps> = ({ onNavigate }) => {
+export const ContactFooterSection: React.FC<ContactFooterSectionProps> = ({
+  isDark,
+  onNavigate,
+}) => {
   const [name, setName] = useState('');
   const [projectType, setProjectType] = useState<string>(CONTACT_PROJECT_TYPES[0]);
   const [timeline, setTimeline] = useState<string>(CONTACT_TIMELINES[0]);
@@ -93,7 +97,6 @@ export const ContactFooterSection: React.FC<ContactFooterSectionProps> = ({ onNa
     setFormError(null);
     setSentChannel(channel);
 
-    // Open via synthetic anchor so no window.open popup blocking occurs
     const link = document.createElement('a');
     link.href = channel === 'whatsapp' ? composed.whatsappUrl : composed.mailtoUrl;
     if (channel === 'whatsapp') {
@@ -111,7 +114,6 @@ export const ContactFooterSection: React.FC<ContactFooterSectionProps> = ({ onNa
       setCopiedEmail(true);
       window.setTimeout(() => setCopiedEmail(false), 2200);
     } catch {
-      // Fallback copy via temporary input
       const temp = document.createElement('input');
       temp.value = PROFILE.email;
       document.body.appendChild(temp);
@@ -124,14 +126,29 @@ export const ContactFooterSection: React.FC<ContactFooterSectionProps> = ({ onNa
   };
 
   return (
-    <div id="contact" className="relative bg-[#110D24] text-[#F5F3FF]">
-      <WavyDivider topColor="#E9E7F1" bottomColor="#110D24" />
+    <div
+      id="contact"
+      className={`section-perf relative transition-colors duration-400 ${
+        isDark ? 'bg-[#110D24] text-[#F5F3FF]' : 'bg-[#EAE6F6] text-[#120E1F]'
+      }`}
+    >
+      <WavyDivider
+        topColor={isDark ? '#150F2E' : '#F6F5FB'}
+        bottomColor={isDark ? '#110D24' : '#EAE6F6'}
+      />
 
-      <section aria-label="Start a project" className="relative overflow-hidden pt-16 pb-20 sm:pt-24 sm:pb-24">
-        <TopographicBg variant="dark" />
+      <section
+        aria-label="Start a project"
+        className="relative overflow-hidden pt-16 pb-20 sm:pt-24 sm:pb-24"
+      >
+        <TopographicBg variant={isDark ? 'dark' : 'light'} />
 
         <div className="relative z-10 mx-auto max-w-[1240px] px-5 sm:px-8 lg:px-12">
-          <h2 className="font-display text-[clamp(2.4rem,5.2vw,4.3rem)] leading-[1.02] font-extrabold tracking-[-0.03em] text-white">
+          <h2
+            className={`font-display text-[clamp(2.4rem,5.2vw,4.3rem)] leading-[1.02] font-extrabold tracking-[-0.03em] ${
+              isDark ? 'text-white' : 'text-[#120E1F]'
+            }`}
+          >
             Start a project
           </h2>
 
@@ -145,7 +162,11 @@ export const ContactFooterSection: React.FC<ContactFooterSectionProps> = ({ onNa
                 }}
                 noValidate
               >
-                <div className="text-[clamp(1.45rem,2.7vw,2.15rem)] leading-[1.52] font-medium text-[#F5F3FF]/92">
+                <div
+                  className={`text-[clamp(1.45rem,2.7vw,2.15rem)] leading-[1.52] font-medium ${
+                    isDark ? 'text-[#F5F3FF]/92' : 'text-[#120E1F]/92'
+                  }`}
+                >
                   <span>Hi {PROFILE.firstName}, I&apos;m </span>
                   <label htmlFor="contact-name" className="sr-only">
                     Your name
@@ -163,7 +184,11 @@ export const ContactFooterSection: React.FC<ContactFooterSectionProps> = ({ onNa
                     placeholder="your name"
                     autoComplete="name"
                     aria-invalid={Boolean(formError)}
-                    className="mx-1 inline-block w-44 border-b-2 border-[#A992F5]/65 bg-transparent pb-0.5 text-white placeholder:text-white/35 focus:border-white focus:outline-none sm:w-56"
+                    className={`mx-1 inline-block w-44 border-b-2 bg-transparent pb-0.5 focus:outline-none sm:w-56 ${
+                      isDark
+                        ? 'border-[#A992F5]/65 text-white placeholder:text-white/35 focus:border-white'
+                        : 'border-[#4B22D6]/55 text-[#120E1F] placeholder:text-[#120E1F]/35 focus:border-[#4B22D6]'
+                    }`}
                   />
                   <span>. I need </span>
 
@@ -177,10 +202,18 @@ export const ContactFooterSection: React.FC<ContactFooterSectionProps> = ({ onNa
                       setProjectType(e.target.value);
                       if (sentChannel) setSentChannel(null);
                     }}
-                    className="mx-1 inline-block cursor-pointer border-b-2 border-[#A992F5]/65 bg-[#110D24] pb-0.5 pr-2 text-white focus:border-white focus:outline-none"
+                    className={`mx-1 inline-block cursor-pointer border-b-2 pb-0.5 pr-2 focus:outline-none ${
+                      isDark
+                        ? 'border-[#A992F5]/65 bg-[#110D24] text-white focus:border-white'
+                        : 'border-[#4B22D6]/55 bg-[#EAE6F6] text-[#120E1F] focus:border-[#4B22D6]'
+                    }`}
                   >
                     {CONTACT_PROJECT_TYPES.map((option) => (
-                      <option key={option} value={option} className="bg-[#181236] text-white">
+                      <option
+                        key={option}
+                        value={option}
+                        className={isDark ? 'bg-[#181236] text-white' : 'bg-white text-[#120E1F]'}
+                      >
                         {option}
                       </option>
                     ))}
@@ -197,10 +230,18 @@ export const ContactFooterSection: React.FC<ContactFooterSectionProps> = ({ onNa
                       setTimeline(e.target.value);
                       if (sentChannel) setSentChannel(null);
                     }}
-                    className="mx-1 inline-block cursor-pointer border-b-2 border-[#A992F5]/65 bg-[#110D24] pb-0.5 pr-2 text-white focus:border-white focus:outline-none"
+                    className={`mx-1 inline-block cursor-pointer border-b-2 pb-0.5 pr-2 focus:outline-none ${
+                      isDark
+                        ? 'border-[#A992F5]/65 bg-[#110D24] text-white focus:border-white'
+                        : 'border-[#4B22D6]/55 bg-[#EAE6F6] text-[#120E1F] focus:border-[#4B22D6]'
+                    }`}
                   >
                     {CONTACT_TIMELINES.map((option) => (
-                      <option key={option} value={option} className="bg-[#181236] text-white">
+                      <option
+                        key={option}
+                        value={option}
+                        className={isDark ? 'bg-[#181236] text-white' : 'bg-white text-[#120E1F]'}
+                      >
                         {option}
                       </option>
                     ))}
@@ -211,7 +252,11 @@ export const ContactFooterSection: React.FC<ContactFooterSectionProps> = ({ onNa
                 {formError && (
                   <p
                     role="alert"
-                    className="mt-4 rounded-xl border border-rose-400/35 bg-rose-500/12 px-4 py-2.5 text-sm font-medium text-rose-200"
+                    className={`mt-4 rounded-xl border px-4 py-2.5 text-sm font-medium ${
+                      isDark
+                        ? 'border-rose-400/35 bg-rose-500/12 text-rose-200'
+                        : 'border-rose-500/35 bg-rose-50 text-rose-800'
+                    }`}
                   >
                     {formError}
                   </p>
@@ -220,7 +265,9 @@ export const ContactFooterSection: React.FC<ContactFooterSectionProps> = ({ onNa
                 <div className="mt-8">
                   <label
                     htmlFor="contact-notes"
-                    className="block text-xs font-medium text-[#D6CCFF]/65"
+                    className={`block text-xs font-medium ${
+                      isDark ? 'text-[#D6CCFF]/65' : 'text-[#120E1F]/65'
+                    }`}
                   >
                     Anything else I should know (optional)
                   </label>
@@ -233,7 +280,11 @@ export const ContactFooterSection: React.FC<ContactFooterSectionProps> = ({ onNa
                       if (sentChannel) setSentChannel(null);
                     }}
                     placeholder="Share a link, rough scope, or stack requirements..."
-                    className="mt-2.5 w-full resize-y rounded-2xl border border-white/14 bg-[#181234]/85 px-4 py-3 text-sm text-white placeholder:text-white/32 focus:border-[#A992F5] focus:outline-none"
+                    className={`mt-2.5 w-full resize-y rounded-2xl border px-4 py-3 text-sm focus:outline-none ${
+                      isDark
+                        ? 'border-white/14 bg-[#181234]/85 text-white placeholder:text-white/32 focus:border-[#A992F5]'
+                        : 'border-[#120E1F]/14 bg-white/90 text-[#120E1F] placeholder:text-[#120E1F]/40 focus:border-[#4B22D6]'
+                    }`}
                   />
                 </div>
 
@@ -241,7 +292,11 @@ export const ContactFooterSection: React.FC<ContactFooterSectionProps> = ({ onNa
                   <button
                     type="button"
                     onClick={() => handleDispatch('whatsapp')}
-                    className="inline-flex min-h-[44px] items-center gap-2 whitespace-nowrap rounded-full bg-white px-6 py-2.5 text-sm font-semibold text-[#120E1F] transition-colors duration-200 hover:bg-[#D6CCFF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A992F5]"
+                    className={`inline-flex min-h-[44px] items-center gap-2 whitespace-nowrap rounded-full px-6 py-2.5 text-sm font-semibold transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4B22D6] ${
+                      isDark
+                        ? 'bg-white text-[#120E1F] hover:bg-[#D6CCFF]'
+                        : 'bg-[#120E1F] text-white hover:bg-[#4B22D6]'
+                    }`}
                   >
                     <MessageCircle className="h-4 w-4" aria-hidden="true" />
                     <span>Send on WhatsApp</span>
@@ -250,7 +305,11 @@ export const ContactFooterSection: React.FC<ContactFooterSectionProps> = ({ onNa
                   <button
                     type="button"
                     onClick={() => handleDispatch('email')}
-                    className="inline-flex min-h-[44px] items-center gap-2 whitespace-nowrap rounded-full border border-white/22 bg-white/5 px-6 py-2.5 text-sm font-medium text-white transition-colors duration-200 hover:border-white/50 hover:bg-white/12 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A992F5]"
+                    className={`inline-flex min-h-[44px] items-center gap-2 whitespace-nowrap rounded-full border px-6 py-2.5 text-sm font-medium transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4B22D6] ${
+                      isDark
+                        ? 'border-white/22 bg-white/5 text-white hover:border-white/50 hover:bg-white/12'
+                        : 'border-[#120E1F]/20 bg-white/85 text-[#120E1F] hover:border-[#4B22D6] hover:bg-white'
+                    }`}
                   >
                     <Mail className="h-4 w-4" aria-hidden="true" />
                     <span>Send by email</span>
@@ -260,18 +319,30 @@ export const ContactFooterSection: React.FC<ContactFooterSectionProps> = ({ onNa
                 {sentChannel && (
                   <div
                     role="status"
-                    className="mt-4 rounded-2xl border border-[#A992F5]/35 bg-[#22184C]/90 p-4 text-sm text-[#EFEAFF]"
+                    className={`mt-4 rounded-2xl border p-4 text-sm ${
+                      isDark
+                        ? 'border-[#A992F5]/35 bg-[#22184C]/90 text-[#EFEAFF]'
+                        : 'border-[#4B22D6]/25 bg-white text-[#120E1F]'
+                    }`}
                   >
-                    <p className="font-semibold text-white">
+                    <p className="font-semibold">
                       Message prepared for {sentChannel === 'whatsapp' ? 'WhatsApp' : 'Email'}.
                     </p>
-                    <p className="mt-1 whitespace-pre-line text-xs leading-relaxed text-[#D6CCFF]/82">
+                    <p
+                      className={`mt-1 whitespace-pre-line text-xs leading-relaxed ${
+                        isDark ? 'text-[#D6CCFF]/82' : 'text-[#120E1F]/72'
+                      }`}
+                    >
                       {composed.message}
                     </p>
                   </div>
                 )}
 
-                <p className="mt-4 text-xs leading-relaxed text-[#D6CCFF]/52">
+                <p
+                  className={`mt-4 text-xs leading-relaxed ${
+                    isDark ? 'text-[#D6CCFF]/52' : 'text-[#120E1F]/58'
+                  }`}
+                >
                   Your message opens in WhatsApp or your mail app, ready to send.
                   <br />
                   This site keeps nothing.
@@ -282,25 +353,38 @@ export const ContactFooterSection: React.FC<ContactFooterSectionProps> = ({ onNa
             {/* Right Column: Availability, Email Copy & Socials */}
             <div className="flex flex-col justify-between gap-8 lg:col-span-5 lg:pl-8">
               <div>
-                <p className="max-w-sm text-sm leading-relaxed text-[#D6CCFF]/75 sm:text-[15px]">
+                <p
+                  className={`max-w-sm text-sm leading-relaxed sm:text-[15px] ${
+                    isDark ? 'text-[#D6CCFF]/75' : 'text-[#120E1F]/72'
+                  }`}
+                >
                   {PROFILE.availability}
                 </p>
 
                 <div className="mt-6">
                   <a
                     href={`mailto:${PROFILE.email}`}
-                    className="block break-all text-lg font-semibold text-white underline-offset-4 hover:underline sm:text-xl"
+                    className={`block break-all text-lg font-semibold underline-offset-4 hover:underline sm:text-xl ${
+                      isDark ? 'text-white' : 'text-[#120E1F]'
+                    }`}
                   >
                     {PROFILE.email}
                   </a>
                   <button
                     type="button"
                     onClick={handleCopyEmail}
-                    className="mt-3 inline-flex min-h-[38px] items-center gap-2 rounded-full border border-white/18 bg-white/6 px-4 py-1.5 text-xs font-medium text-[#F5F3FF] transition-colors hover:border-[#A992F5] hover:bg-white/12 focus-visible:outline-2 focus-visible:outline-[#A992F5]"
+                    className={`mt-3 inline-flex min-h-[38px] items-center gap-2 rounded-full border px-4 py-1.5 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-[#4B22D6] ${
+                      isDark
+                        ? 'border-white/18 bg-white/6 text-[#F5F3FF] hover:border-[#A992F5] hover:bg-white/12'
+                        : 'border-[#120E1F]/16 bg-white/85 text-[#120E1F] hover:border-[#4B22D6] hover:bg-white'
+                    }`}
                   >
                     {copiedEmail ? (
                       <>
-                        <Check className="h-3.5 w-3.5 text-[#86EFAC]" aria-hidden="true" />
+                        <Check
+                          className={`h-3.5 w-3.5 ${isDark ? 'text-[#86EFAC]' : 'text-emerald-600'}`}
+                          aria-hidden="true"
+                        />
                         <span>Copied</span>
                       </>
                     ) : (
@@ -313,22 +397,48 @@ export const ContactFooterSection: React.FC<ContactFooterSectionProps> = ({ onNa
                 </div>
               </div>
 
-              <div className="divide-y divide-white/10 border-t border-white/10">
+              <div
+                className={`divide-y border-t ${
+                  isDark
+                    ? 'divide-white/10 border-white/10'
+                    : 'divide-[#120E1F]/12 border-[#120E1F]/12'
+                }`}
+              >
                 {PROFILE.socials.map((social) => (
                   <a
                     key={social.name}
                     href={social.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group flex min-h-[52px] items-center justify-between gap-4 py-3 text-sm transition-colors hover:text-[#A992F5]"
+                    className={`group flex min-h-[52px] items-center justify-between gap-4 py-3 text-sm transition-colors ${
+                      isDark ? 'hover:text-[#A992F5]' : 'hover:text-[#4B22D6]'
+                    }`}
                   >
-                    <span className="flex items-center gap-3 font-medium text-white group-hover:text-[#A992F5]">
-                      <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/8 text-[#D6CCFF] transition-colors group-hover:bg-[#4B22D6]/50 group-hover:text-white">
+                    <span
+                      className={`flex items-center gap-3 font-medium ${
+                        isDark
+                          ? 'text-white group-hover:text-[#A992F5]'
+                          : 'text-[#120E1F] group-hover:text-[#4B22D6]'
+                      }`}
+                    >
+                      <span
+                        className={`flex h-8 w-8 items-center justify-center rounded-lg transition-colors ${
+                          isDark
+                            ? 'bg-white/8 text-[#D6CCFF] group-hover:bg-[#4B22D6]/50 group-hover:text-white'
+                            : 'bg-white/90 text-[#4B22D6] group-hover:bg-[#4B22D6] group-hover:text-white'
+                        }`}
+                      >
                         <SocialGlyph icon={social.icon} />
                       </span>
                       <span>{social.name}</span>
                     </span>
-                    <span className="text-xs text-[#D6CCFF]/62 group-hover:text-white/90 sm:text-sm">
+                    <span
+                      className={`text-xs sm:text-sm ${
+                        isDark
+                          ? 'text-[#D6CCFF]/62 group-hover:text-white/90'
+                          : 'text-[#120E1F]/62 group-hover:text-[#120E1F]'
+                      }`}
+                    >
                       {social.handle}
                     </span>
                   </a>
@@ -340,9 +450,17 @@ export const ContactFooterSection: React.FC<ContactFooterSectionProps> = ({ onNa
       </section>
 
       {/* Footer */}
-      <footer className="relative overflow-hidden border-t border-white/10 pt-10">
+      <footer
+        className={`relative overflow-hidden border-t pt-10 ${
+          isDark ? 'border-white/10' : 'border-[#120E1F]/12'
+        }`}
+      >
         <div className="relative z-10 mx-auto max-w-[1240px] px-5 sm:px-8 lg:px-12">
-          <div className="flex flex-col items-start justify-between gap-4 text-xs text-[#D6CCFF]/62 sm:flex-row sm:items-center sm:text-sm">
+          <div
+            className={`flex flex-col items-start justify-between gap-4 text-xs sm:flex-row sm:items-center sm:text-sm ${
+              isDark ? 'text-[#D6CCFF]/62' : 'text-[#120E1F]/65'
+            }`}
+          >
             <p>
               {PROFILE.fullName}, {PROFILE.locationFull}
             </p>
@@ -352,7 +470,7 @@ export const ContactFooterSection: React.FC<ContactFooterSectionProps> = ({ onNa
                   key={link.id}
                   type="button"
                   onClick={() => onNavigate(link.id)}
-                  className="transition-colors hover:text-white"
+                  className={isDark ? 'transition-colors hover:text-white' : 'transition-colors hover:text-[#4B22D6]'}
                 >
                   {link.label}
                 </button>
@@ -360,7 +478,9 @@ export const ContactFooterSection: React.FC<ContactFooterSectionProps> = ({ onNa
               <button
                 type="button"
                 onClick={triggerCvDownload}
-                className="font-medium text-white transition-colors hover:text-[#A992F5]"
+                className={`font-medium transition-colors ${
+                  isDark ? 'text-white hover:text-[#A992F5]' : 'text-[#120E1F] hover:text-[#4B22D6]'
+                }`}
               >
                 Download CV
               </button>
@@ -368,13 +488,13 @@ export const ContactFooterSection: React.FC<ContactFooterSectionProps> = ({ onNa
           </div>
         </div>
 
-        {/* Giant Full-Width 3D Gradient Lilac Wordmark rising into view */}
+        {/* Giant Full-Width 3D Gradient Wordmark rising into view */}
         <div
           ref={wordmarkRef}
           className="relative z-10 mt-8 w-full overflow-hidden px-2 pb-2 sm:mt-10 sm:px-4"
         >
           <p
-            className="footer-wordmark-3d font-display w-full text-center text-[clamp(3.3rem,13.6vw,13.4rem)] leading-[0.88] font-extrabold tracking-[-0.04em] whitespace-nowrap select-none transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]"
+            className="footer-wordmark-3d font-hero w-full text-center text-[clamp(4.4rem,19vw,16.5rem)] leading-[0.86] font-extrabold tracking-[-0.02em] whitespace-nowrap select-none transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]"
             style={{
               transform: footerVisible ? 'translateY(0)' : 'translateY(42%)',
               opacity: footerVisible ? 1 : 0.2,

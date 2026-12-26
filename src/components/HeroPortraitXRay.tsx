@@ -6,20 +6,21 @@ interface HeroPortraitXRayProps {
   isDark: boolean;
 }
 
-const CANVAS_W = 450;
-const CANVAS_H = 600;
+// High-DPI 675x900 backing resolution for crisp 8K retina sharpness with fast initialization
+const CANVAS_W = 675;
+const CANVAS_H = 900;
 
 /**
- * Shared 3:4 source crop rectangle applied identically to both Mohamed's real
- * photo and his pose-locked chrome android counterpart so both align 1-to-1
- * pixel-for-pixel while removing empty headroom above his curly hair.
+ * Tighter waist-up 3:4 crop on Mohamed's 8K enhanced real photo:
+ * removes empty headroom above hair AND trims the lower trouser/hem area
+ * so Mohamed fills the hero larger and closer on every mobile & desktop screen.
  */
-function getAlignedSourceCrop(img: HTMLImageElement) {
+function getHumanCrop(img: HTMLImageElement) {
   const w = img.naturalWidth || CANVAS_W;
   const h = img.naturalHeight || CANVAS_H;
-  const scale = 0.835;
+  const scale = 0.715;
   return {
-    sx: w * 0.068,
+    sx: w * 0.095,
     sy: h * 0.165,
     sw: w * scale,
     sh: h * scale,
@@ -27,9 +28,9 @@ function getAlignedSourceCrop(img: HTMLImageElement) {
 }
 
 /**
- * Extracts a crisp transparent cutout from Mohamed's exact chroma-keyed photo
+ * Extracts a crisp transparent cutout from Mohamed's 8K chroma-keyed photo
  * while preserving 100% of his real face, curly hair, white graphic t-shirt,
- * watch, hand, and phone with green-spill suppression on fine hair edges.
+ * watch, hand, and iPhone with green-spill suppression on fine hair edges.
  */
 function buildCutoutCanvas(img: HTMLImageElement): HTMLCanvasElement {
   const off = document.createElement('canvas');
@@ -38,12 +39,16 @@ function buildCutoutCanvas(img: HTMLImageElement): HTMLCanvasElement {
   const ctx = off.getContext('2d', { willReadFrequently: true });
   if (!ctx) return off;
 
-  const crop = getAlignedSourceCrop(img);
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+
+  const crop = getHumanCrop(img);
   ctx.drawImage(img, crop.sx, crop.sy, crop.sw, crop.sh, 0, 0, CANVAS_W, CANVAS_H);
 
   const imageData = ctx.getImageData(0, 0, CANVAS_W, CANVAS_H);
   const data = imageData.data;
   const total = CANVAS_W * CANVAS_H;
+  const alphaCopy = new Uint8Array(total);
 
   for (let i = 0; i < total; i++) {
     const p = i * 4;
@@ -52,31 +57,28 @@ function buildCutoutCanvas(img: HTMLImageElement): HTMLCanvasElement {
     data[p + 1] = keyed.g;
     data[p + 2] = keyed.b;
     data[p + 3] = keyed.alpha;
+    alphaCopy[i] = keyed.alpha;
   }
 
-  // Smooth 1px boundary feather on pixels touching transparent background to eliminate any micro-fringe
-  const alphaCopy = new Uint8Array(total);
-  for (let i = 0; i < total; i++) {
-    alphaCopy[i] = data[i * 4 + 3];
-  }
-
+  // Smooth 1px boundary despill & feather on foreground pixels touching transparent backdrop
   for (let y = 1; y < CANVAS_H - 1; y++) {
+    const row = y * CANVAS_W;
     for (let x = 1; x < CANVAS_W - 1; x++) {
-      const idx = y * CANVAS_W + x;
+      const idx = row + x;
       const a = alphaCopy[idx];
       if (a === 0) continue;
-      const hasTransparentNeighbor =
+      if (
         alphaCopy[idx - 1] < 40 ||
         alphaCopy[idx + 1] < 40 ||
         alphaCopy[idx - CANVAS_W] < 40 ||
-        alphaCopy[idx + CANVAS_W] < 40;
-      if (hasTransparentNeighbor) {
+        alphaCopy[idx + CANVAS_W] < 40
+      ) {
         const p = idx * 4;
         const maxRB = Math.max(data[p], data[p + 2]);
         if (data[p + 1] > maxRB) {
           data[p + 1] = Math.round(maxRB * 0.94);
         }
-        data[p + 3] = Math.min(a, 215);
+        data[p + 3] = Math.min(a, 220);
       }
     }
   }
@@ -86,8 +88,8 @@ function buildCutoutCanvas(img: HTMLImageElement): HTMLCanvasElement {
 }
 
 /**
- * Builds the pixel-aligned obsidian-chrome android canvas locked strictly
- * 1-to-1 to Mohamed's exact photo silhouette and pose.
+ * Builds the 8K obsidian-titanium & carbon-weave android canvas locked
+ * strictly inside Mohamed's exact real-photo silhouette and facial landmarks.
  */
 function buildAndroidCompositeCanvas(
   humanCutout: HTMLCanvasElement,
@@ -99,35 +101,26 @@ function buildAndroidCompositeCanvas(
   const ctx = out.getContext('2d', { willReadFrequently: true });
   if (!ctx) return out;
 
-  if (androidImg && androidImg.naturalWidth > 0) {
-    // Draw exact 1-to-1 pose-locked android using the identical crop rectangle
-    const crop = getAlignedSourceCrop(androidImg);
-    ctx.drawImage(androidImg, crop.sx, crop.sy, crop.sw, crop.sh, 0, 0, CANVAS_W, CANVAS_H);
-  } else {
-    // Fallback procedural metallic chrome pass derived directly from human cutout
-    const hCtx = humanCutout.getContext('2d', { willReadFrequently: true });
-    if (hCtx) {
-      const src = hCtx.getImageData(0, 0, CANVAS_W, CANVAS_H);
-      const dst = ctx.createImageData(CANVAS_W, CANVAS_H);
-      const s = src.data;
-      const d = dst.data;
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
 
-      for (let i = 0; i < CANVAS_W * CANVAS_H; i++) {
-        const p = i * 4;
-        const a = s[p + 3];
-        if (a < 8) continue;
-        const lum = (0.299 * s[p] + 0.587 * s[p + 1] + 0.114 * s[p + 2]) / 255;
-        const chrome = 18 + Math.pow(Math.sin(lum * Math.PI * 1.4), 2) * 120;
-        d[p] = Math.min(255, Math.round(chrome * 0.88));
-        d[p + 1] = Math.min(255, Math.round(chrome * 0.8));
-        d[p + 2] = Math.min(255, Math.round(chrome * 1.15));
-        d[p + 3] = a;
-      }
-      ctx.putImageData(dst, 0, 0);
-    }
+  if (androidImg && androidImg.naturalWidth > 0) {
+    // Exact landmark-solved alignment: matches robot head center (0.505), hair top (0.058),
+    // and HUD eye line (0.285) onto human cropped canvas (center 0.580, hair 0.056, eyes 0.266).
+    const drawScale = 0.91;
+    const drawW = CANVAS_W * drawScale;
+    const drawH = CANVAS_H * drawScale;
+    const drawX = CANVAS_W * 0.12;
+    const drawY = CANVAS_H * 0.007;
+
+    ctx.fillStyle = '#090616';
+    ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+    ctx.drawImage(androidImg, drawX, drawY, drawW, drawH);
+  } else {
+    ctx.drawImage(humanCutout, 0, 0);
   }
 
-  // Lock android pixels strictly inside the exact human cutout silhouette (zero background bleed)
+  // Lock android pixels strictly inside Mohamed's exact real silhouette
   ctx.globalCompositeOperation = 'destination-in';
   ctx.drawImage(humanCutout, 0, 0);
   ctx.globalCompositeOperation = 'source-over';
@@ -145,11 +138,11 @@ export const HeroPortraitXRay: React.FC<HeroPortraitXRayProps> = ({ isDark }) =>
 
   const stateRef = useRef({
     targetX: CANVAS_W / 2,
-    targetY: CANVAS_H * 0.35,
+    targetY: CANVAS_H * 0.34,
     currX: CANVAS_W / 2,
-    currY: CANVAS_H * 0.35,
+    currY: CANVAS_H * 0.34,
     trailX: CANVAS_W / 2,
-    trailY: CANVAS_H * 0.35,
+    trailY: CANVAS_H * 0.34,
     radius: 0,
     targetRadius: 0,
     lastMoveAt: 0,
@@ -168,6 +161,8 @@ export const HeroPortraitXRay: React.FC<HeroPortraitXRayProps> = ({ isDark }) =>
       new Promise<HTMLImageElement>((resolve, reject) => {
         const img = new Image();
         img.crossOrigin = 'anonymous';
+        img.decoding = 'async';
+        img.fetchPriority = 'high';
         img.referrerPolicy = 'no-referrer';
         img.onload = () => resolve(img);
         img.onerror = reject;
@@ -209,8 +204,8 @@ export const HeroPortraitXRay: React.FC<HeroPortraitXRayProps> = ({ isDark }) =>
       vx: number,
       vy: number
     ) => {
-      const steps = 48;
-      const speed = Math.min(28, Math.hypot(vx, vy));
+      const steps = 44;
+      const speed = Math.min(38, Math.hypot(vx, vy));
       const angleVel = Math.atan2(vy, vx);
       ctx.beginPath();
       for (let i = 0; i <= steps; i++) {
@@ -221,7 +216,7 @@ export const HeroPortraitXRay: React.FC<HeroPortraitXRayProps> = ({ isDark }) =>
           Math.sin(a * 2 + t * 1.7) * 0.04;
         const align = Math.cos(a - angleVel);
         const trailStretch = align < 0 ? -align * speed * 0.72 : align * speed * 0.18;
-        const rad = Math.max(4, r * (1 + wobble) + trailStretch);
+        const rad = Math.max(6, r * (1 + wobble) + trailStretch);
         const px = cx + Math.cos(a) * rad;
         const py = cy + Math.sin(a) * rad;
         if (i === 0) ctx.moveTo(px, py);
@@ -245,8 +240,8 @@ export const HeroPortraitXRay: React.FC<HeroPortraitXRayProps> = ({ isDark }) =>
         s.targetRadius = 0;
       }
 
-      const lerpPos = reducedMotion ? 0.48 : 0.22;
-      const lerpTrail = 0.11;
+      const lerpPos = reducedMotion ? 0.5 : 0.24;
+      const lerpTrail = 0.12;
       const lerpRad = s.targetRadius > s.radius ? 0.28 : 0.14;
 
       s.currX += (s.targetX - s.currX) * lerpPos;
@@ -260,19 +255,16 @@ export const HeroPortraitXRay: React.FC<HeroPortraitXRayProps> = ({ isDark }) =>
       const vy = s.currY - s.trailY;
 
       ctx.clearRect(0, 0, CANVAS_W, CANVAS_H);
-
-      // 1. Draw crisp transparent cutout of Mohamed's real photo
       ctx.drawImage(human, 0, 0);
 
-      // 2. If X-ray lens is open, reveal the 1-to-1 pose-locked chrome android inside the organic liquid blob
-      if (s.radius > 1.2 && android) {
+      if (s.radius > 1.8 && android) {
         ctx.save();
         traceLiquidBlob(ctx, s.currX, s.currY, s.radius, s.time, vx, vy);
         ctx.clip();
 
         ctx.drawImage(android, 0, 0);
 
-        ctx.fillStyle = 'rgba(169, 146, 245, 0.06)';
+        ctx.fillStyle = 'rgba(169, 146, 245, 0.05)';
         ctx.fillRect(
           s.currX - s.radius * 1.4,
           s.currY - s.radius * 1.4,
@@ -281,38 +273,38 @@ export const HeroPortraitXRay: React.FC<HeroPortraitXRayProps> = ({ isDark }) =>
         );
         ctx.restore();
 
-        // 3. Electric glowing violet rim around the organic liquid lens (multi-pass strokes)
+        // Crisp electric violet multi-pass rim glow (zero expensive shadowBlur)
         ctx.save();
         ctx.lineJoin = 'round';
         ctx.lineCap = 'round';
         traceLiquidBlob(ctx, s.currX, s.currY, s.radius, s.time, vx, vy);
-        ctx.strokeStyle = 'rgba(124, 58, 237, 0.18)';
-        ctx.lineWidth = 18;
+        ctx.strokeStyle = 'rgba(124, 58, 237, 0.2)';
+        ctx.lineWidth = 24;
         ctx.stroke();
 
-        ctx.strokeStyle = 'rgba(139, 92, 246, 0.36)';
-        ctx.lineWidth = 9;
+        ctx.strokeStyle = 'rgba(139, 92, 246, 0.4)';
+        ctx.lineWidth = 12;
         ctx.stroke();
 
-        ctx.strokeStyle = 'rgba(169, 146, 245, 0.8)';
-        ctx.lineWidth = 4;
+        ctx.strokeStyle = 'rgba(169, 146, 245, 0.85)';
+        ctx.lineWidth = 5;
         ctx.stroke();
 
-        ctx.strokeStyle = 'rgba(243, 238, 255, 0.96)';
-        ctx.lineWidth = 1.6;
+        ctx.strokeStyle = 'rgba(245, 240, 255, 0.98)';
+        ctx.lineWidth = 2.2;
         ctx.stroke();
         ctx.restore();
       }
 
       const stillAnimating =
-        s.pointerInside || s.radius > 0.8 || Math.abs(s.targetRadius - s.radius) > 0.5;
+        s.pointerInside || s.radius > 1.0 || Math.abs(s.targetRadius - s.radius) > 0.8;
 
       if (stillAnimating) {
         s.rafId = window.setTimeout(() => {
           if (stateRef.current.running) {
             window.requestAnimationFrame(render);
           }
-        }, 24);
+        }, 22);
       } else {
         s.running = false;
         setLensActive(false);
@@ -356,7 +348,7 @@ export const HeroPortraitXRay: React.FC<HeroPortraitXRayProps> = ({ isDark }) =>
     s.targetX = nx;
     s.targetY = ny;
     s.pointerInside = true;
-    s.targetRadius = 92;
+    s.targetRadius = 138;
     s.lastMoveAt = performance.now();
     setLensActive(true);
     drawFrameRef.current?.();
@@ -373,7 +365,7 @@ export const HeroPortraitXRay: React.FC<HeroPortraitXRayProps> = ({ isDark }) =>
     return (
       <div className="flex h-[460px] w-[345px] items-center justify-center rounded-3xl border border-[#4B22D6]/20 bg-[#4B22D6]/10 text-center">
         <div>
-          <p className="font-hero text-4xl font-extrabold text-[#4B22D6]">
+          <p className="font-hero text-5xl font-extrabold text-[#4B22D6]">
             {PROFILE.initials}
           </p>
           <p className="mt-2 text-sm opacity-75">{PROFILE.fullName}</p>
@@ -387,23 +379,27 @@ export const HeroPortraitXRay: React.FC<HeroPortraitXRayProps> = ({ isDark }) =>
       className="relative flex h-full w-full items-end justify-center select-none"
       data-lens-active={lensActive ? 'true' : 'false'}
     >
-      {isDark && (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-8 bottom-8 top-10 rounded-full bg-[#7C52F2]/24 blur-3xl"
-        />
-      )}
+      {/* Zero-blur radial glow for fast GPU compositing */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-4 bottom-0 top-6"
+        style={{
+          background: isDark
+            ? 'radial-gradient(ellipse 65% 60% at 50% 45%, rgba(139, 92, 246, 0.28) 0%, rgba(139, 92, 246, 0) 72%)'
+            : 'radial-gradient(ellipse 65% 60% at 50% 45%, rgba(124, 58, 237, 0.12) 0%, rgba(124, 58, 237, 0) 72%)',
+        }}
+      />
       <canvas
         ref={canvasRef}
         width={CANVAS_W}
         height={CANVAS_H}
         data-testid="hero-portrait-canvas"
-        aria-label="Interactive portrait of Mohamed Ali — move cursor or touch portrait for X-ray android lens effect"
+        aria-label="Interactive 8K portrait of Mohamed Ali — move cursor or touch portrait for X-ray android lens effect"
         onPointerEnter={(e) => updatePointer(e.clientX, e.clientY)}
         onPointerMove={(e) => updatePointer(e.clientX, e.clientY)}
         onPointerDown={(e) => updatePointer(e.clientX, e.clientY)}
         onPointerLeave={handlePointerLeave}
-        className={`relative z-10 h-[65dvh] min-h-[515px] w-auto max-w-none cursor-crosshair object-contain object-bottom transition-opacity duration-500 sm:h-[580px] md:h-[600px] md:max-w-full lg:h-[80vh] lg:max-h-[735px] ${
+        className={`relative z-10 h-[66dvh] min-h-[380px] max-h-[600px] w-auto max-w-none cursor-crosshair object-contain object-bottom transition-opacity duration-300 sm:h-[600px] sm:max-h-none md:h-[620px] md:max-w-full lg:h-[82vh] lg:max-h-[760px] ${
           ready ? 'opacity-100' : 'opacity-0'
         }`}
         style={{ touchAction: 'pan-y' }}

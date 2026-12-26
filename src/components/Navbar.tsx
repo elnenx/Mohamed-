@@ -9,36 +9,90 @@ interface NavbarProps {
   onNavigate: (sectionId: SectionId) => void;
 }
 
-const CurlyRobotMascot: React.FC<{ size?: 'sm' | 'md' }> = ({ size = 'sm' }) => {
-  const dims = size === 'md' ? { w: 32, h: 26 } : { w: 26, h: 22 };
+const CurlyRobotMascot: React.FC<{ size?: 'sm' | 'md'; idPrefix?: string }> = ({
+  size = 'sm',
+  idPrefix = 'bot',
+}) => {
+  const dims = size === 'md' ? { w: 34, h: 28 } : { w: 28, h: 23 };
   return (
     <svg
       width={dims.w}
       height={dims.h}
-      viewBox="0 0 32 26"
+      viewBox="0 0 36 30"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
-      className="drop-shadow-[0_3px_8px_rgba(75,34,214,0.45)]"
+      className="drop-shadow-[0_4px_10px_rgba(75,34,214,0.45)]"
       aria-hidden="true"
     >
-      {/* Curly purple hair tuft */}
-      <circle cx="11.5" cy="5.5" r="3.4" fill="#6E49E8" />
-      <circle cx="16" cy="4.2" r="3.8" fill="#7D58F4" />
-      <circle cx="20.5" cy="5.5" r="3.4" fill="#6E49E8" />
-      <circle cx="8.8" cy="8.2" r="2.6" fill="#5D39D6" />
-      <circle cx="23.2" cy="8.2" r="2.6" fill="#5D39D6" />
-      {/* Side ear pods */}
-      <rect x="4.2" y="12" width="2.4" height="5" rx="1.2" fill="#9992B0" />
-      <rect x="25.4" y="12" width="2.4" height="5" rx="1.2" fill="#9992B0" />
-      {/* Metallic silver robot head */}
-      <rect x="6.5" y="8.2" width="19" height="13.8" rx="6.5" fill="#D4D2E2" />
-      {/* Neck base */}
-      <rect x="13" y="21.5" width="6" height="3.2" rx="1.5" fill="#9E9AB2" />
-      {/* Dark oval visor */}
-      <rect x="9.3" y="11.2" width="13.4" height="7.6" rx="3.8" fill="#141024" />
-      {/* Two bright vertical oval eyes */}
-      <rect x="12.2" y="13.1" width="2.5" height="3.8" rx="1.25" fill="#FFFFFF" />
-      <rect x="17.3" y="13.1" width="2.5" height="3.8" rx="1.25" fill="#FFFFFF" />
+      <defs>
+        <linearGradient id={`${idPrefix}-head`} x1="18" y1="8" x2="18" y2="25" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#F4F2FF" />
+          <stop offset="55%" stopColor="#CFCBE2" />
+          <stop offset="100%" stopColor="#9B94B8" />
+        </linearGradient>
+        <linearGradient id={`${idPrefix}-hair`} x1="18" y1="1" x2="18" y2="12" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#9B7BFF" />
+          <stop offset="60%" stopColor="#7248F5" />
+          <stop offset="100%" stopColor="#4F26C9" />
+        </linearGradient>
+        <linearGradient id={`${idPrefix}-visor`} x1="18" y1="12" x2="18" y2="21.5" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#1B1338" />
+          <stop offset="100%" stopColor="#090614" />
+        </linearGradient>
+      </defs>
+
+      {/* Sculpted layered purple curly hair */}
+      <circle cx="10.2" cy="8.8" r="3.1" fill={`url(#${idPrefix}-hair)`} />
+      <circle cx="25.8" cy="8.8" r="3.1" fill={`url(#${idPrefix}-hair)`} />
+      <circle cx="13.2" cy="6" r="3.8" fill={`url(#${idPrefix}-hair)`} />
+      <circle cx="22.8" cy="6" r="3.8" fill={`url(#${idPrefix}-hair)`} />
+      <circle cx="18" cy="4.7" r="4.3" fill={`url(#${idPrefix}-hair)`} />
+      {/* Subtle violet curl sheen */}
+      <path
+        d="M15.6 3.5 C 16.9 2.6, 19.2 2.6, 20.4 3.6"
+        stroke="#DDD6FE"
+        strokeWidth="1"
+        strokeLinecap="round"
+        opacity="0.7"
+      />
+
+      {/* Sleek side ear pods with purple LED dot */}
+      <rect x="4.5" y="13.2" width="2.8" height="5.8" rx="1.4" fill="#A59EC0" />
+      <rect x="28.7" y="13.2" width="2.8" height="5.8" rx="1.4" fill="#A59EC0" />
+      <circle cx="5.9" cy="16.1" r="0.8" fill="#A992F5" />
+      <circle cx="30.1" cy="16.1" r="0.8" fill="#A992F5" />
+
+      {/* Metallic 3D chrome robot head */}
+      <rect x="7" y="9.2" width="22" height="15.2" rx="7.2" fill={`url(#${idPrefix}-head)`} />
+      <rect
+        x="7.4"
+        y="9.6"
+        width="21.2"
+        height="14.4"
+        rx="6.8"
+        stroke="#FFFFFF"
+        strokeOpacity="0.45"
+        strokeWidth="0.8"
+      />
+
+      {/* Neck joint */}
+      <rect x="14.5" y="24.2" width="7" height="3.6" rx="1.8" fill="#8C85A8" />
+
+      {/* Glossy dark visor */}
+      <rect x="10.2" y="12.4" width="15.6" height="8.8" rx="4.4" fill={`url(#${idPrefix}-visor)`} />
+      <path
+        d="M12.6 13.6 H 23.2"
+        stroke="#A992F5"
+        strokeOpacity="0.35"
+        strokeWidth="0.9"
+        strokeLinecap="round"
+      />
+
+      {/* Expressive luminous robot eyes */}
+      <rect x="13.4" y="14.5" width="3" height="4.4" rx="1.5" fill="#F5F3FF" />
+      <rect x="19.6" y="14.5" width="3" height="4.4" rx="1.5" fill="#F5F3FF" />
+      <circle cx="14.4" cy="15.7" r="0.7" fill="#C4B5FD" />
+      <circle cx="20.6" cy="15.7" r="0.7" fill="#C4B5FD" />
     </svg>
   );
 };
@@ -106,51 +160,45 @@ export const Navbar: React.FC<NavbarProps> = ({
   };
 
   const isGlassPill = scrolled;
-  const barDarkText = isGlassPill ? true : !isDark;
+  const barDarkText = isGlassPill ? !isDark : !isDark;
 
   return (
     <header
       className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
-        isGlassPill ? 'px-3 pt-3 sm:px-6 sm:pt-4' : 'px-4 pt-5 sm:px-8 sm:pt-5'
+        isGlassPill ? 'px-3 pt-3 sm:px-6 sm:pt-4' : 'px-5 pt-6 sm:px-8 sm:pt-5'
       }`}
     >
       <div
         className={`mx-auto flex items-center justify-between gap-4 transition-all duration-300 ${
           isGlassPill
-            ? 'max-w-4xl rounded-full border border-[#120E1F]/10 bg-white/94 px-3.5 py-2 shadow-[0_12px_36px_rgba(18,14,31,0.16)] backdrop-blur-sm sm:px-5'
-            : 'max-w-[1360px] rounded-full border border-transparent bg-transparent px-1 py-1.5 sm:px-2 sm:py-2'
+            ? isDark
+              ? 'max-w-4xl rounded-full border border-white/14 bg-[#181136]/92 px-4 py-2 shadow-[0_12px_36px_rgba(6,3,18,0.45)] backdrop-blur-sm sm:px-5'
+              : 'max-w-4xl rounded-full border border-[#120E1F]/10 bg-white/94 px-4 py-2 shadow-[0_12px_36px_rgba(18,14,31,0.14)] backdrop-blur-sm sm:px-5'
+            : 'max-w-[1360px] rounded-full border border-transparent bg-transparent px-0.5 py-1 sm:px-2 sm:py-2'
         }`}
       >
-        {/* Zone 1: Monogram (with curly robot mascot perched above on mobile) + Brand Wordmark */}
+        {/* Zone 1: Monogram Letters ONLY (MA) with refined curly robot mascot perched above */}
         <button
           type="button"
           onClick={() => handleLinkClick('hero')}
-          className={`relative flex shrink-0 items-center gap-2.5 whitespace-nowrap rounded-full py-1 pr-2 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4B22D6] ${
+          className={`relative flex shrink-0 items-center whitespace-nowrap rounded-full py-1 px-1 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4B22D6] ${
             barDarkText ? 'text-[#120E1F]' : 'text-[#F5F3FF]'
           }`}
-          aria-label="Mohamed Ali, back to top"
+          aria-label="MA, back to top"
         >
           <span className="relative inline-flex flex-col items-center">
-            {/* Robot mascot perched right above MA on mobile just like reference screenshot */}
-            <span className="pointer-events-none absolute -top-[22px] left-1/2 -translate-x-1/2 md:hidden">
-              <CurlyRobotMascot size="md" />
+            <span className="pointer-events-none absolute -top-[23px] left-1/2 -translate-x-1/2 md:hidden">
+              <CurlyRobotMascot size="md" idPrefix="mob-bot" />
             </span>
-            <span className="font-hero text-[24px] leading-none font-extrabold tracking-[-0.04em] sm:text-xl">
+            <span className="font-brand text-[26px] leading-none font-extrabold tracking-[-0.04em] sm:text-[24px]">
               {PROFILE.initials}
             </span>
-          </span>
-          <span className="font-hero text-[15.5px] font-bold tracking-[-0.02em] sm:text-[15px] sm:font-semibold">
-            {PROFILE.fullName}
           </span>
         </button>
 
         {/* Zone 2: Center Nav Links with Sliding Violet Pill & Hopping Robot Mascot (Desktop) */}
-        <nav
-          aria-label="Primary"
-          className="relative hidden items-center md:flex"
-        >
+        <nav aria-label="Primary" className="relative hidden items-center md:flex">
           <div ref={navContainerRef} className="relative flex items-center gap-1">
-            {/* Sliding active violet pill + curly robot mascot sitting on top */}
             <div
               aria-hidden="true"
               className="pointer-events-none absolute top-0 bottom-0 rounded-full bg-[#6D4AFF] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
@@ -162,9 +210,9 @@ export const Navbar: React.FC<NavbarProps> = ({
             >
               <div
                 key={hopKey}
-                className="mascot-hop absolute -top-[20px] left-1/2 -translate-x-1/2"
+                className="mascot-hop absolute -top-[22px] left-1/2 -translate-x-1/2"
               >
-                <CurlyRobotMascot size="sm" />
+                <CurlyRobotMascot size="sm" idPrefix="desk-bot" />
               </div>
             </div>
 
@@ -201,16 +249,17 @@ export const Navbar: React.FC<NavbarProps> = ({
             onClick={onToggleTheme}
             aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
             aria-pressed={isDark}
+            data-testid="theme-toggle"
             className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4B22D6] ${
               barDarkText
                 ? 'text-[#120E1F]/85 hover:bg-[#120E1F]/8 hover:text-[#120E1F]'
-                : 'text-white/90 hover:bg-white/12 hover:text-white'
+                : 'text-white/92 hover:bg-white/12 hover:text-white'
             }`}
           >
             {isDark ? (
-              <Moon className="h-[18px] w-[18px] fill-current" />
+              <Moon className="h-[19px] w-[19px] fill-current" />
             ) : (
-              <Sun className="h-[18px] w-[18px]" />
+              <Sun className="h-[19px] w-[19px]" />
             )}
           </button>
 
@@ -226,7 +275,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             Start a project
           </button>
 
-          {/* Mobile sleek circular 2-line (=) menu button matching reference screenshot */}
+          {/* Mobile sleek circular 2-line (=) menu button */}
           <button
             type="button"
             onClick={() => setMobileMenuOpen((v) => !v)}
@@ -234,7 +283,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             aria-expanded={mobileMenuOpen}
             className={`flex h-11 w-11 items-center justify-center rounded-full border transition-colors md:hidden ${
               barDarkText
-                ? 'border-[#120E1F]/12 bg-[#120E1F]/8 text-[#120E1F] hover:bg-[#120E1F]/14'
+                ? 'border-[#120E1F]/14 bg-[#120E1F]/7 text-[#120E1F] hover:bg-[#120E1F]/14'
                 : 'border-white/14 bg-white/10 text-white hover:bg-white/18'
             }`}
           >
@@ -250,9 +299,15 @@ export const Navbar: React.FC<NavbarProps> = ({
         </div>
       </div>
 
-      {/* Mobile Dropdown Drawer */}
+      {/* Mobile Dropdown Drawer — supports both Light and Dark themes */}
       {mobileMenuOpen && (
-        <div className="mx-auto mt-2.5 max-w-4xl rounded-3xl border border-white/12 bg-[#181136]/96 p-4 text-white shadow-2xl backdrop-blur-md md:hidden">
+        <div
+          className={`mx-auto mt-2.5 max-w-4xl rounded-3xl border p-4 shadow-2xl backdrop-blur-md md:hidden ${
+            isDark
+              ? 'border-white/12 bg-[#181136]/96 text-white'
+              : 'border-[#120E1F]/10 bg-white/96 text-[#120E1F]'
+          }`}
+        >
           <div className="flex flex-col gap-1">
             {NAV_LINKS.map((link) => {
               const isActive = activeNavId === link.id;
@@ -264,7 +319,9 @@ export const Navbar: React.FC<NavbarProps> = ({
                   className={`flex min-h-[44px] w-full items-center justify-between rounded-2xl px-4 py-2.5 text-left text-base font-semibold transition-colors ${
                     isActive
                       ? 'bg-[#6D4AFF] text-white'
-                      : 'text-white/85 hover:bg-white/10'
+                      : isDark
+                        ? 'text-white/85 hover:bg-white/10'
+                        : 'text-[#120E1F]/85 hover:bg-[#120E1F]/6'
                   }`}
                 >
                   <span>{link.label}</span>
@@ -274,7 +331,11 @@ export const Navbar: React.FC<NavbarProps> = ({
             <button
               type="button"
               onClick={() => handleLinkClick('contact')}
-              className="mt-2 flex min-h-[46px] w-full items-center justify-center rounded-full bg-white px-5 py-3 text-sm font-semibold text-[#120E1F] transition-colors hover:bg-[#D6CCFF]"
+              className={`mt-2 flex min-h-[46px] w-full items-center justify-center rounded-full px-5 py-3 text-sm font-semibold transition-colors ${
+                isDark
+                  ? 'bg-white text-[#120E1F] hover:bg-[#D6CCFF]'
+                  : 'bg-[#120E1F] text-white hover:bg-[#4B22D6]'
+              }`}
             >
               Start a project
             </button>

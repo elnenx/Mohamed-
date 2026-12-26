@@ -3,6 +3,7 @@ import { LEX_ENDPOINTS, SKILL_BLOCKS } from '../data/portfolioData';
 import { TopographicBg } from './TopographicBg';
 
 interface SkillsSectionProps {
+  isDark: boolean;
   onJumpToProject: (projectId: string) => void;
 }
 
@@ -15,7 +16,7 @@ const DB_TABLES = [
   'RoleClaims',
 ];
 
-export const SkillsSection: React.FC<SkillsSectionProps> = ({ onJumpToProject }) => {
+export const SkillsSection: React.FC<SkillsSectionProps> = ({ isDark, onJumpToProject }) => {
   const [activeIndex, setActiveIndex] = useState<number>(0);
   const blockRefs = useRef<(HTMLDivElement | null)[]>([]);
 
@@ -46,7 +47,7 @@ export const SkillsSection: React.FC<SkillsSectionProps> = ({ onJumpToProject })
   }, []);
 
   const isLayerActive = (layerIdx: 0 | 1 | 2) => {
-    if (activeIndex === 3) return true; // Tools illuminates the full connected stack
+    if (activeIndex === 3) return true;
     return activeIndex === layerIdx;
   };
 
@@ -54,12 +55,18 @@ export const SkillsSection: React.FC<SkillsSectionProps> = ({ onJumpToProject })
     <section
       id="skills"
       aria-label="Skills and technology stack"
-      className="relative bg-[#110D24] py-24 text-[#F5F3FF] sm:py-32"
+      className={`section-perf relative py-24 transition-colors duration-400 sm:py-32 ${
+        isDark ? 'bg-[#110D24] text-[#F5F3FF]' : 'bg-[#EFEBF8] text-[#120E1F]'
+      }`}
     >
-      <TopographicBg variant="dark" />
+      <TopographicBg variant={isDark ? 'dark' : 'light'} />
 
       <div className="relative z-10 mx-auto max-w-[1240px] px-5 sm:px-8 lg:px-12">
-        <h2 className="font-display text-[clamp(2.2rem,4.5vw,3.8rem)] leading-[1.05] font-extrabold tracking-[-0.03em] text-white">
+        <h2
+          className={`font-display text-[clamp(2.2rem,4.5vw,3.8rem)] leading-[1.05] font-extrabold tracking-[-0.03em] ${
+            isDark ? 'text-white' : 'text-[#120E1F]'
+          }`}
+        >
           What I work with
         </h2>
 
@@ -76,20 +83,32 @@ export const SkillsSection: React.FC<SkillsSectionProps> = ({ onJumpToProject })
                   }}
                   data-skill-index={index}
                   className={`rounded-3xl border p-6 transition-all duration-400 sm:p-7 ${
-                    isSelected
-                      ? 'border-[#A992F5]/30 bg-white/[0.04]'
-                      : 'border-white/8 bg-transparent opacity-78 hover:opacity-100'
+                    isDark
+                      ? isSelected
+                        ? 'border-[#A992F5]/30 bg-white/[0.04]'
+                        : 'border-white/8 bg-transparent opacity-78 hover:opacity-100'
+                      : isSelected
+                        ? 'border-[#4B22D6]/30 bg-white shadow-[0_14px_38px_rgba(75,34,214,0.08)]'
+                        : 'border-[#120E1F]/10 bg-white/55 opacity-82 hover:bg-white/85 hover:opacity-100'
                   }`}
                 >
                   <button
                     type="button"
                     onClick={() => setActiveIndex(index)}
-                    className="w-full text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#A992F5]"
+                    className="w-full text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#4B22D6]"
                   >
-                    <h3 className="font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">
+                    <h3
+                      className={`font-display text-2xl font-bold tracking-tight sm:text-3xl ${
+                        isDark ? 'text-white' : 'text-[#120E1F]'
+                      }`}
+                    >
                       {block.title}
                     </h3>
-                    <p className="mt-2 text-sm text-[#D6CCFF]/72 sm:text-base">
+                    <p
+                      className={`mt-2 text-sm sm:text-base ${
+                        isDark ? 'text-[#D6CCFF]/72' : 'text-[#120E1F]/65'
+                      }`}
+                    >
                       {block.subtitle}
                     </p>
                   </button>
@@ -99,11 +118,19 @@ export const SkillsSection: React.FC<SkillsSectionProps> = ({ onJumpToProject })
                     {block.chips.map((chip) => (
                       <span
                         key={chip.label}
-                        className="inline-flex items-center gap-2 rounded-xl border border-white/12 bg-[#1A1436] px-3 py-1.5 text-xs font-medium text-[#F5F3FF]/92 sm:text-[13px]"
+                        className={`inline-flex items-center gap-2 rounded-xl border px-3 py-1.5 text-xs font-medium sm:text-[13px] ${
+                          isDark
+                            ? 'border-white/12 bg-[#1A1436] text-[#F5F3FF]/92'
+                            : 'border-[#120E1F]/10 bg-[#F7F5FC] text-[#120E1F]'
+                        }`}
                       >
                         <span
                           aria-hidden="true"
-                          className="font-mono-tabular flex h-5 w-5 items-center justify-center rounded-md bg-[#4B22D6]/40 text-[10px] font-semibold text-[#D6CCFF]"
+                          className={`font-mono-tabular flex h-5 w-5 items-center justify-center rounded-md text-[10px] font-semibold ${
+                            isDark
+                              ? 'bg-[#4B22D6]/40 text-[#D6CCFF]'
+                              : 'bg-[#4B22D6]/12 text-[#4B22D6]'
+                          }`}
                         >
                           {chip.badge}
                         </span>
@@ -113,25 +140,40 @@ export const SkillsSection: React.FC<SkillsSectionProps> = ({ onJumpToProject })
                   </div>
 
                   {/* Extra Skills */}
-                  <p className="mt-5 text-xs leading-relaxed text-[#D6CCFF]/55 sm:text-[13px]">
+                  <p
+                    className={`mt-5 text-xs leading-relaxed sm:text-[13px] ${
+                      isDark ? 'text-[#D6CCFF]/55' : 'text-[#120E1F]/58'
+                    }`}
+                  >
                     {block.extra}
                   </p>
 
                   {/* Project Jump Links */}
                   {block.projectLinks.length > 0 && (
-                    <div className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#D6CCFF]/70 sm:text-[13px]">
+                    <div
+                      className={`mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs sm:text-[13px] ${
+                        isDark ? 'text-[#D6CCFF]/70' : 'text-[#120E1F]/68'
+                      }`}
+                    >
                       <span>See it in</span>
                       {block.projectLinks.map((link, linkIdx) => (
                         <React.Fragment key={link.projectId}>
                           <button
                             type="button"
                             onClick={() => onJumpToProject(link.projectId)}
-                            className="font-semibold text-white underline decoration-[#A992F5]/60 underline-offset-4 transition-colors hover:text-[#A992F5]"
+                            className={`font-semibold underline underline-offset-4 transition-colors ${
+                              isDark
+                                ? 'text-white decoration-[#A992F5]/60 hover:text-[#A992F5]'
+                                : 'text-[#4B22D6] decoration-[#4B22D6]/45 hover:text-[#120E1F]'
+                            }`}
                           >
                             {link.label}
                           </button>
                           {linkIdx < block.projectLinks.length - 1 && (
-                            <span aria-hidden="true" className="text-white/40">
+                            <span
+                              aria-hidden="true"
+                              className={isDark ? 'text-white/40' : 'text-[#120E1F]/35'}
+                            >
                               ,
                             </span>
                           )}
@@ -152,8 +194,14 @@ export const SkillsSection: React.FC<SkillsSectionProps> = ({ onJumpToProject })
               className="relative mx-auto flex min-h-[430px] w-full max-w-[540px] flex-col items-center justify-center py-6 sm:min-h-[520px]"
               style={{ perspective: '1200px' }}
             >
-              {/* Layer Selector Quick Pills (accessible keyboard/mouse control synced with scroll) */}
-              <div className="mb-8 flex flex-wrap items-center justify-center gap-1.5 rounded-full border border-white/10 bg-[#171130]/90 p-1">
+              {/* Layer Selector Quick Pills */}
+              <div
+                className={`mb-8 flex flex-wrap items-center justify-center gap-1.5 rounded-full border p-1 ${
+                  isDark
+                    ? 'border-white/10 bg-[#171130]/90'
+                    : 'border-[#120E1F]/10 bg-white/90 shadow-sm'
+                }`}
+              >
                 {SKILL_BLOCKS.map((b, idx) => (
                   <button
                     key={b.id}
@@ -163,7 +211,9 @@ export const SkillsSection: React.FC<SkillsSectionProps> = ({ onJumpToProject })
                     className={`rounded-full px-3.5 py-1.5 text-xs font-medium whitespace-nowrap transition-all duration-200 ${
                       activeIndex === idx
                         ? 'bg-[#4B22D6] text-white shadow-sm'
-                        : 'text-[#D6CCFF]/70 hover:text-white'
+                        : isDark
+                          ? 'text-[#D6CCFF]/70 hover:text-white'
+                          : 'text-[#120E1F]/70 hover:text-[#120E1F]'
                     }`}
                   >
                     {b.title}
@@ -185,14 +235,14 @@ export const SkillsSection: React.FC<SkillsSectionProps> = ({ onJumpToProject })
                     }, ${isLayerActive(2) ? '18px' : '0px'}) scale(${
                       isLayerActive(2) ? 1.03 : 0.96
                     })`,
-                    opacity: isLayerActive(2) ? 1 : 0.34,
+                    opacity: isLayerActive(2) ? 1 : 0.36,
                     borderColor: isLayerActive(2)
                       ? 'rgba(169, 146, 245, 0.72)'
                       : 'rgba(255, 255, 255, 0.14)',
                     background: 'linear-gradient(135deg, #1E1644 0%, #130E2B 100%)',
                     boxShadow: isLayerActive(2)
-                      ? '0 26px 55px rgba(75, 34, 214, 0.42), 0 0 0 1px rgba(169,146,245,0.28)'
-                      : '0 16px 32px rgba(0, 0, 0, 0.42)',
+                      ? '0 26px 55px rgba(75, 34, 214, 0.34), 0 0 0 1px rgba(169,146,245,0.28)'
+                      : '0 16px 32px rgba(18, 14, 31, 0.25)',
                     zIndex: isLayerActive(2) && activeIndex === 2 ? 30 : 10,
                   }}
                 >
@@ -230,14 +280,14 @@ export const SkillsSection: React.FC<SkillsSectionProps> = ({ onJumpToProject })
                     }, ${isLayerActive(1) ? '26px' : '0px'}) scale(${
                       isLayerActive(1) ? 1.03 : 0.96
                     })`,
-                    opacity: isLayerActive(1) ? 1 : 0.34,
+                    opacity: isLayerActive(1) ? 1 : 0.36,
                     borderColor: isLayerActive(1)
                       ? 'rgba(169, 146, 245, 0.78)'
                       : 'rgba(255, 255, 255, 0.14)',
                     background: 'linear-gradient(135deg, #241954 0%, #161033 100%)',
                     boxShadow: isLayerActive(1)
-                      ? '0 28px 58px rgba(75, 34, 214, 0.45), 0 0 0 1px rgba(169,146,245,0.3)'
-                      : '0 16px 32px rgba(0, 0, 0, 0.42)',
+                      ? '0 28px 58px rgba(75, 34, 214, 0.36), 0 0 0 1px rgba(169,146,245,0.3)'
+                      : '0 16px 32px rgba(18, 14, 31, 0.25)',
                     zIndex: isLayerActive(1) && activeIndex === 1 ? 30 : 20,
                   }}
                 >
@@ -278,20 +328,22 @@ export const SkillsSection: React.FC<SkillsSectionProps> = ({ onJumpToProject })
                     }, ${isLayerActive(0) ? '34px' : '0px'}) scale(${
                       isLayerActive(0) ? 1.03 : 0.96
                     })`,
-                    opacity: isLayerActive(0) ? 1 : 0.34,
+                    opacity: isLayerActive(0) ? 1 : 0.36,
                     borderColor: isLayerActive(0)
-                      ? 'rgba(255, 255, 255, 0.85)'
-                      : 'rgba(255, 255, 255, 0.16)',
+                      ? 'rgba(75, 34, 214, 0.45)'
+                      : 'rgba(18, 14, 31, 0.14)',
                     background: '#FFFFFF',
                     boxShadow: isLayerActive(0)
-                      ? '0 30px 64px rgba(75, 34, 214, 0.42), 0 0 0 1px rgba(255,255,255,0.45)'
-                      : '0 16px 32px rgba(0, 0, 0, 0.42)',
+                      ? '0 30px 64px rgba(75, 34, 214, 0.28), 0 0 0 1px rgba(255,255,255,0.45)'
+                      : '0 16px 32px rgba(18, 14, 31, 0.2)',
                     zIndex: isLayerActive(0) && activeIndex === 0 ? 35 : 25,
                   }}
                 >
                   <img
                     src="/src/assets/images/project_ecommerce_1798226165670.jpg"
                     alt="Front-end React UI storefront preview layer"
+                    loading="lazy"
+                    decoding="async"
                     referrerPolicy="no-referrer"
                     className="h-full w-full object-cover object-top"
                   />

@@ -119,8 +119,8 @@ export const PROFILE = {
       icon: 'instagram' as const,
     },
   ],
-  portraitSrc: '/src/assets/images/mohamed_exact_green_key_1798241568522.jpg',
-  androidSrc: '/src/assets/images/mohamed_exact_android_xray_1798241566172.jpg',
+  portraitSrc: '/src/assets/images/mohamed_8k_green_key_1798242815497.jpg',
+  androidSrc: '/src/assets/images/mohamed_8k_android_locked_1798242857992.jpg',
 };
 
 export const NAV_LINKS: { id: Exclude<SectionId, 'hero' | 'contact'>; label: string }[] = [
