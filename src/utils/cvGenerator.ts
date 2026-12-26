@@ -93,7 +93,7 @@ export function triggerCvDownload(): void {
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement('a');
   anchor.href = url;
-  anchor.download = 'Mohamed-Ali-CV.pdf';
+  anchor.download = 'Mohamed-ELNENY-CV.pdf';
   document.body.appendChild(anchor);
   anchor.click();
   document.body.removeChild(anchor);

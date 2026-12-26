@@ -38,20 +38,22 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ isDark, onNavigate }) 
                 text={PROFILE.firstName}
                 isDark={isDark}
                 align="right"
-                className="h-[clamp(74px,11.6dvh,104px)] w-auto md:h-[clamp(86px,9.2vw,136px)]"
+                scaleY={1.54}
+                className="h-[clamp(74px,11.6dvh,104px)] w-auto md:h-[clamp(86px,9.2vw,134px)]"
               />
             </div>
 
-            {/* Center spacer aligned with Mohamed Ali's face on desktop */}
+            {/* Center spacer aligned with Mohamed ELNENY's face on desktop */}
             <div aria-hidden="true" className="hidden md:block" />
 
-            {/* Last Name + Subtle Role */}
+            {/* Last Name (taller vertical stature) + Subtle Role */}
             <div className="mt-2 flex w-full flex-col items-start md:mt-0 md:items-start md:pl-4">
               <CustomHeroWord
                 text={PROFILE.lastName}
                 isDark={isDark}
                 align="left"
-                className="h-[clamp(74px,11.6dvh,104px)] w-auto md:h-[clamp(86px,9.2vw,136px)]"
+                scaleY={1.74}
+                className="h-[clamp(84px,13.4dvh,118px)] w-auto md:h-[clamp(96px,10.4vw,148px)]"
               />
               <p
                 className={`mt-2 text-[16.5px] font-medium tracking-[-0.01em] transition-colors duration-400 sm:text-base md:mt-3 ${

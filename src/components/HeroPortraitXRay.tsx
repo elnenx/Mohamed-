@@ -247,14 +247,15 @@ export const HeroPortraitXRay: React.FC<HeroPortraitXRayProps> = ({ isDark }) =>
       const vy = s.currY - s.trailY;
 
       ctx.clearRect(0, 0, CANVAS_W, CANVAS_H);
-      ctx.drawImage(human, 0, 0);
+      // Robot android displayed by default; real photo revealed inside the liquid lens
+      ctx.drawImage(android ?? human, 0, 0);
 
       if (s.radius > 1.8 && android) {
         ctx.save();
         traceLiquidBlob(ctx, s.currX, s.currY, s.radius, s.time, vx, vy);
         ctx.clip();
 
-        ctx.drawImage(android, 0, 0);
+        ctx.drawImage(human, 0, 0);
 
         ctx.fillStyle = 'rgba(169, 146, 245, 0.05)';
         ctx.fillRect(
@@ -386,12 +387,12 @@ export const HeroPortraitXRay: React.FC<HeroPortraitXRayProps> = ({ isDark }) =>
         width={CANVAS_W}
         height={CANVAS_H}
         data-testid="hero-portrait-canvas"
-        aria-label="Interactive 8K portrait of Mohamed Ali — move cursor or touch portrait for X-ray android lens effect"
+        aria-label="Interactive 8K cybernetic portrait of Mohamed ELNENY — move cursor or touch portrait to reveal real photo inside the liquid lens"
         onPointerEnter={(e) => updatePointer(e.clientX, e.clientY)}
         onPointerMove={(e) => updatePointer(e.clientX, e.clientY)}
         onPointerDown={(e) => updatePointer(e.clientX, e.clientY)}
         onPointerLeave={handlePointerLeave}
-        className={`relative z-10 h-[65dvh] min-h-[380px] max-h-[590px] w-auto max-w-none cursor-crosshair object-contain object-bottom transition-opacity duration-300 sm:h-[590px] sm:max-h-none md:h-[600px] md:max-w-full lg:h-[79vh] lg:max-h-[730px] ${
+        className={`relative z-10 h-[69dvh] min-h-[400px] max-h-[625px] w-auto max-w-none cursor-crosshair object-contain object-bottom transition-opacity duration-300 sm:h-[625px] sm:max-h-none md:h-[630px] md:max-w-full lg:h-[82vh] lg:max-h-[760px] ${
           ready ? 'opacity-100' : 'opacity-0'
         }`}
         style={{ touchAction: 'pan-y' }}

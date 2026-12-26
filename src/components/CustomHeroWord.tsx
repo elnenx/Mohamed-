@@ -4,35 +4,36 @@ interface CustomHeroWordProps {
   text: string;
   isDark: boolean;
   align?: 'left' | 'right';
+  scaleY?: number;
   className?: string;
 }
 
-// Programmatic custom glyph proportions: wide muscular stems + monumentally tall stature
-const GLYPH_SCALE_X = 1.22;
-const GLYPH_SCALE_Y = 1.46;
+// Programmatic sleek tall + wide glyph proportions with thinner, cleaner strokes
+const GLYPH_SCALE_X = 1.24;
+const DEFAULT_SCALE_Y = 1.56;
 const BASE_FONT_SIZE = 100;
-const STROKE_BOOST = 1.8;
-const VIEWBOX_H = 120;
 
 /**
- * Custom-programmed vector display wordmark that renders ultra-tall AND wide
- * bold lettering with optical stroke-weight reinforcement and an interactive
- * metallic chrome cursor spotlight. Dynamically calibrates viewBox width to
- * exact glyph bounds once webfonts load so letters never clip on any device.
+ * Custom-programmed vector display wordmark that renders sleek, ultra-tall AND
+ * wide lettering with thinner refined strokes and an interactive metallic chrome
+ * cursor spotlight. Dynamically calibrates viewBox bounds to exact glyph metrics.
  */
 export const CustomHeroWord: React.FC<CustomHeroWordProps> = ({
   text,
   isDark,
   align = 'left',
+  scaleY = DEFAULT_SCALE_Y,
   className = '',
 }) => {
   const uid = useId().replace(/:/g, '');
   const svgRef = useRef<SVGSVGElement>(null);
   const textRef = useRef<SVGTextElement>(null);
 
+  const viewBoxH = Math.ceil(82 * scaleY);
+
   // Sensible initial width estimate before font metrics resolve
   const [vbWidth, setVbWidth] = useState<number>(() =>
-    Math.max(120, Math.round(text.length * 52 * GLYPH_SCALE_X + 16))
+    Math.max(120, Math.round(text.length * 48 * GLYPH_SCALE_X + 12))
   );
   const [spot, setSpot] = useState({ x: -200, y: -200, active: false });
 
@@ -44,7 +45,7 @@ export const CustomHeroWord: React.FC<CustomHeroWordProps> = ({
       try {
         const bbox = textRef.current.getBBox();
         if (bbox.width > 10) {
-          const scaledW = Math.ceil((bbox.x + bbox.width) * GLYPH_SCALE_X + 12);
+          const scaledW = Math.ceil((bbox.x + bbox.width) * GLYPH_SCALE_X + 8);
           setVbWidth(scaledW);
         }
       } catch {
@@ -69,7 +70,7 @@ export const CustomHeroWord: React.FC<CustomHeroWordProps> = ({
     const rect = svg.getBoundingClientRect();
     if (rect.width === 0 || rect.height === 0) return;
     const nx = ((e.clientX - rect.left) / rect.width) * vbWidth;
-    const ny = ((e.clientY - rect.top) / rect.height) * VIEWBOX_H;
+    const ny = ((e.clientY - rect.top) / rect.height) * viewBoxH;
     setSpot({ x: nx, y: ny, active: true });
   };
 
@@ -88,14 +89,14 @@ export const CustomHeroWord: React.FC<CustomHeroWordProps> = ({
     >
       <svg
         ref={svgRef}
-        viewBox={`0 0 ${vbWidth} ${VIEWBOX_H}`}
+        viewBox={`0 0 ${vbWidth} ${viewBoxH}`}
         preserveAspectRatio={align === 'right' ? 'xMaxYMid meet' : 'xMinYMid meet'}
         onPointerMove={handlePointerMove}
         onPointerLeave={handlePointerLeave}
         aria-hidden="true"
         className={`block max-w-full overflow-visible cursor-default ${
           isDark
-            ? 'drop-shadow-[0_6px_22px_rgba(14,7,38,0.45)]'
+            ? 'drop-shadow-[0_6px_20px_rgba(14,7,38,0.42)]'
             : 'drop-shadow-[0_4px_14px_rgba(255,255,255,0.6)]'
         } ${className}`}
       >
@@ -114,20 +115,16 @@ export const CustomHeroWord: React.FC<CustomHeroWordProps> = ({
           </radialGradient>
         </defs>
 
-        {/* Base custom-programmed tall + wide vector glyphs */}
-        <g transform={`scale(${GLYPH_SCALE_X}, ${GLYPH_SCALE_Y})`}>
+        {/* Base sleek tall + wide vector glyphs (reduced thickness, crisp stems) */}
+        <g transform={`scale(${GLYPH_SCALE_X}, ${scaleY})`}>
           <text
             ref={textRef}
-            x="3"
-            y="75"
+            x="2"
+            y="76"
             fill={ink}
-            stroke={ink}
-            strokeWidth={STROKE_BOOST}
-            strokeLinejoin="round"
-            paintOrder="stroke fill"
             style={{
               fontFamily: '"Barlow Condensed", "Barlow", ui-sans-serif, system-ui, sans-serif',
-              fontWeight: 800,
+              fontWeight: 700,
               fontSize: `${BASE_FONT_SIZE}px`,
               letterSpacing: '1.2px',
             }}
@@ -137,16 +134,12 @@ export const CustomHeroWord: React.FC<CustomHeroWordProps> = ({
 
           {/* Interactive liquid chrome sheen overlay */}
           <text
-            x="3"
-            y="75"
+            x="2"
+            y="76"
             fill={`url(#${gradId})`}
-            stroke={`url(#${gradId})`}
-            strokeWidth={STROKE_BOOST}
-            strokeLinejoin="round"
-            paintOrder="stroke fill"
             style={{
               fontFamily: '"Barlow Condensed", "Barlow", ui-sans-serif, system-ui, sans-serif',
-              fontWeight: 800,
+              fontWeight: 700,
               fontSize: `${BASE_FONT_SIZE}px`,
               letterSpacing: '1.2px',
               opacity: spot.active ? 1 : 0,

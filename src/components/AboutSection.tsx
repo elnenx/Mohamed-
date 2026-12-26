@@ -44,7 +44,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ isDark, onNavigate }
     <section
       id="about"
       ref={sectionRef}
-      aria-label="About Mohamed Ali"
+      aria-label="About Mohamed ELNENY"
       className={`relative overflow-hidden py-24 transition-colors duration-400 sm:py-32 lg:py-40 ${
         isDark ? 'bg-[#110D24] text-[#F5F3FF]' : 'bg-[#F6F5FB] text-[#120E1F]'
       }`}

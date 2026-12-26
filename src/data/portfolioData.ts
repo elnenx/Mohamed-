@@ -70,9 +70,9 @@ export interface EducationItem {
 
 export const PROFILE = {
   firstName: 'Mohamed',
-  lastName: 'Ali',
-  fullName: 'Mohamed Ali',
-  initials: 'MA',
+  lastName: 'ELNENY',
+  fullName: 'Mohamed ELNENY',
+  initials: 'ME',
   role: 'Full stack developer',
   city: 'Cairo',
   country: 'Egypt',
@@ -91,31 +91,31 @@ export const PROFILE = {
   },
   availability:
     "I'm in Cairo, open to projects and looking for a junior role in .NET, React or both.",
-  email: 'mohamed.ali.dev@gmail.com',
+  email: 'mohamed.elneny.dev@gmail.com',
   whatsappNumber: '201024889120',
   socials: [
     {
       name: 'LinkedIn',
-      handle: 'Mohamed Ali',
-      href: 'https://linkedin.com/in/mohamed-ali-dev',
+      handle: 'Mohamed ELNENY',
+      href: 'https://linkedin.com/in/mohamed-elneny-dev',
       icon: 'linkedin' as const,
     },
     {
       name: 'GitHub',
-      handle: 'mohamedali-dev',
-      href: 'https://github.com/mohamedali-dev',
+      handle: 'mohamedelneny-dev',
+      href: 'https://github.com/mohamedelneny-dev',
       icon: 'github' as const,
     },
     {
       name: 'Telegram',
-      handle: 'Mohamed Ali',
-      href: 'https://t.me/mohamedali_dev',
+      handle: 'Mohamed ELNENY',
+      href: 'https://t.me/mohamedelneny_dev',
       icon: 'telegram' as const,
     },
     {
       name: 'Instagram',
-      handle: '@mohamedali.dev',
-      href: 'https://instagram.com/mohamedali.dev',
+      handle: '@mohamedelneny.dev',
+      href: 'https://instagram.com/mohamedelneny.dev',
       icon: 'instagram' as const,
     },
   ],

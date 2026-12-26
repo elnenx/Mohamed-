@@ -184,7 +184,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           className={`relative flex shrink-0 items-center whitespace-nowrap rounded-full py-1 px-1 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4B22D6] ${
             barDarkText ? 'text-[#120E1F]' : 'text-[#F5F3FF]'
           }`}
-          aria-label="MA, back to top"
+          aria-label={`${PROFILE.initials}, back to top`}
         >
           <span className="relative inline-flex flex-col items-center">
             <span
