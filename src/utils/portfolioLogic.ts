@@ -192,3 +192,110 @@ export function computeWorkPortalState(progress: number): WorkPortalState {
     overlayOpacity,
   };
 }
+
+export type RobotAssemblyPhase = 'human-hold' | 'assembling' | 'assembled';
+
+export interface RobotAssemblyTiming {
+  phase: RobotAssemblyPhase;
+  progress: number;
+}
+
+/**
+ * Computes the current stage of the hero portrait transformation:
+ * 1) `human-hold`: shows Mohamed's real photo cleanly on first paint.
+ * 2) `assembling`: small cybernetic armor pieces fly in and snap together.
+ * 3) `assembled`: full 8K robot settled cleanly with interactive liquid lens.
+ */
+export function computeRobotAssemblyPhase(
+  elapsedMs: number,
+  holdMs = 680,
+  durationMs = 1850
+): RobotAssemblyTiming {
+  if (elapsedMs <= holdMs) {
+    return { phase: 'human-hold', progress: 0 };
+  }
+  const activeMs = elapsedMs - holdMs;
+  if (activeMs >= durationMs) {
+    return { phase: 'assembled', progress: 1 };
+  }
+  return {
+    phase: 'assembling',
+    progress: Number(Math.max(0, Math.min(1, activeMs / durationMs)).toFixed(4)),
+  };
+}
+
+export interface AssemblyPieceState {
+  visible: boolean;
+  locked: boolean;
+  x: number;
+  y: number;
+  scale: number;
+  rotation: number;
+  opacity: number;
+  flashAlpha: number;
+}
+
+/**
+ * Pure interpolation for a single flying robot micro-shard during assembly.
+ * Uses crisp cubic ease-out motion with subtle magnetic snap-in flash on lock.
+ */
+export function computeAssemblyPieceState(
+  activeMs: number,
+  delayMs: number,
+  pieceDurationMs: number,
+  startX: number,
+  startY: number,
+  targetX: number,
+  targetY: number,
+  startRotation: number
+): AssemblyPieceState {
+  if (activeMs <= delayMs) {
+    return {
+      visible: false,
+      locked: false,
+      x: startX,
+      y: startY,
+      scale: 0.32,
+      rotation: startRotation,
+      opacity: 0,
+      flashAlpha: 0,
+    };
+  }
+
+  const localMs = activeMs - delayMs;
+  if (localMs >= pieceDurationMs) {
+    const postFlash = Math.max(0, 1 - (localMs - pieceDurationMs) / 220);
+    return {
+      visible: true,
+      locked: true,
+      x: targetX,
+      y: targetY,
+      scale: 1,
+      rotation: 0,
+      opacity: 1,
+      flashAlpha: Number((postFlash * 0.55).toFixed(3)),
+    };
+  }
+
+  const rawT = Math.max(0, Math.min(1, localMs / pieceDurationMs));
+  // Smooth ease-out quintic for magnetic high-tech snap
+  const ease = 1 - Math.pow(1 - rawT, 3.4);
+  const x = startX + (targetX - startX) * ease;
+  const y = startY + (targetY - startY) * ease;
+  const scale = 0.32 + 0.68 * ease;
+  const rotation = startRotation * (1 - ease);
+  const opacity = Math.min(1, rawT * 2.4);
+  const flashAlpha = rawT > 0.78 ? ((rawT - 0.78) / 0.22) * 0.65 : 0.25 * (1 - rawT);
+
+  return {
+    visible: true,
+    locked: false,
+    x: Number(x.toFixed(2)),
+    y: Number(y.toFixed(2)),
+    scale: Number(scale.toFixed(3)),
+    rotation: Number(rotation.toFixed(4)),
+    opacity: Number(opacity.toFixed(3)),
+    flashAlpha: Number(flashAlpha.toFixed(3)),
+  };
+}
+

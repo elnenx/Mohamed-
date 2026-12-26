@@ -35,25 +35,29 @@ export default function App() {
     }
   }, [isDark]);
 
-  // Eagerly preload and decode all below-the-fold project assets on startup so scrolling never feels like loading
+  // Eagerly preload and decode below-the-fold project assets right after hero entrance finishes
   useEffect(() => {
-    const srcs = [
-      ...WORK_PROJECTS.map((p) => p.image),
-      ...MORE_BUILDS.map((b) => b.image),
-    ].filter((s): s is string => Boolean(s));
+    let imgs: HTMLImageElement[] = [];
+    const timer = window.setTimeout(() => {
+      const srcs = [
+        ...WORK_PROJECTS.map((p) => p.image),
+        ...MORE_BUILDS.map((b) => b.image),
+      ].filter((s): s is string => Boolean(s));
 
-    const imgs = srcs.map((src) => {
-      const img = new Image();
-      img.decoding = 'async';
-      img.referrerPolicy = 'no-referrer';
-      img.src = src;
-      if (typeof img.decode === 'function') {
-        img.decode().catch(() => {});
-      }
-      return img;
-    });
+      imgs = srcs.map((src) => {
+        const img = new Image();
+        img.decoding = 'async';
+        img.referrerPolicy = 'no-referrer';
+        img.src = src;
+        if (typeof img.decode === 'function') {
+          img.decode().catch(() => {});
+        }
+        return img;
+      });
+    }, 2200);
 
     return () => {
+      window.clearTimeout(timer);
       imgs.length = 0;
     };
   }, []);

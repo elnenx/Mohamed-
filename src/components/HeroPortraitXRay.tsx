@@ -1,6 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { PROFILE } from '../data/portfolioData';
-import { computeChromaGreenKeyPixel } from '../utils/portfolioLogic';
+import {
+  computeAssemblyPieceState,
+  computeChromaGreenKeyPixel,
+  computeRobotAssemblyPhase,
+  type RobotAssemblyPhase,
+} from '../utils/portfolioLogic';
 
 interface HeroPortraitXRayProps {
   isDark: boolean;
@@ -9,6 +14,117 @@ interface HeroPortraitXRayProps {
 // High-DPI 675x900 backing resolution for crisp 8K retina sharpness with fast initialization
 const CANVAS_W = 675;
 const CANVAS_H = 900;
+
+// Timing constants for initial real-photo hold + cybernetic piece-by-piece assembly
+const ASSEMBLY_HOLD_MS = 1150;
+const ASSEMBLY_DURATION_MS = 2100;
+const COMPLETION_SWEEP_MS = 380;
+const SHARD_TILE_SIZE = 24;
+
+interface RobotShard {
+  sx: number;
+  sy: number;
+  sw: number;
+  sh: number;
+  startX: number;
+  startY: number;
+  startRotation: number;
+  delayMs: number;
+  durationMs: number;
+  blitted: boolean;
+}
+
+/**
+ * Deterministic hash in [0, 1) so shard scatter trajectories are repeatable and jitter-free.
+ */
+function seededUnit(seed: number): number {
+  const x = Math.sin(seed * 12.9898 + 78.233) * 43758.5453;
+  return x - Math.floor(x);
+}
+
+/**
+ * Slices the active silhouette of Mohamed's cutout into ~280 small cybernetic armor shards
+ * with bottom-to-top + radial convergence trajectories.
+ */
+function buildRobotShards(humanCutout: HTMLCanvasElement): RobotShard[] {
+  const ctx = humanCutout.getContext('2d', { willReadFrequently: true });
+  if (!ctx) return [];
+
+  const imgData = ctx.getImageData(0, 0, CANVAS_W, CANVAS_H).data;
+  const shards: RobotShard[] = [];
+  const centerX = CANVAS_W * 0.5;
+  const centerY = CANVAS_H * 0.48;
+
+  const cols = Math.ceil(CANVAS_W / SHARD_TILE_SIZE);
+  const rows = Math.ceil(CANVAS_H / SHARD_TILE_SIZE);
+
+  for (let row = 0; row < rows; row++) {
+    const sy = row * SHARD_TILE_SIZE;
+    const sh = Math.min(SHARD_TILE_SIZE, CANVAS_H - sy);
+    for (let col = 0; col < cols; col++) {
+      const sx = col * SHARD_TILE_SIZE;
+      const sw = Math.min(SHARD_TILE_SIZE, CANVAS_W - sx);
+
+      // Sample 5 points inside the tile to check if this cell belongs to the portrait silhouette
+      const samplePts = [
+        [sx + (sw >> 1), sy + (sh >> 1)],
+        [sx + 4, sy + 4],
+        [sx + sw - 4, sy + 4],
+        [sx + 4, sy + sh - 4],
+        [sx + sw - 4, sy + sh - 4],
+      ];
+
+      let hasSolidPixel = false;
+      for (let i = 0; i < samplePts.length; i++) {
+        const px = Math.max(0, Math.min(CANVAS_W - 1, samplePts[i][0]));
+        const py = Math.max(0, Math.min(CANVAS_H - 1, samplePts[i][1]));
+        if (imgData[(py * CANVAS_W + px) * 4 + 3] > 28) {
+          hasSolidPixel = true;
+          break;
+        }
+      }
+      if (!hasSolidPixel) continue;
+
+      const seed = row * 131 + col * 37 + 17;
+      const r1 = seededUnit(seed);
+      const r2 = seededUnit(seed + 19);
+      const r3 = seededUnit(seed + 43);
+
+      const tileCx = sx + sw * 0.5;
+      const tileCy = sy + sh * 0.5;
+      const baseAngle = Math.atan2(tileCy - centerY, tileCx - centerX);
+      const scatterAngle = baseAngle + (r1 - 0.5) * 1.15;
+      const scatterDist = 115 + r2 * 195;
+
+      const startX = sx + Math.cos(scatterAngle) * scatterDist;
+      const startY = sy + Math.sin(scatterAngle) * scatterDist - 24 + (r3 - 0.5) * 70;
+      const startRotation = (r1 - 0.5) * 1.65;
+
+      // Cascade smoothly from lower torso/shoulders up through face & curly hair
+      const verticalNorm = 1 - Math.max(0, Math.min(1, tileCy / CANVAS_H)); // 0 at bottom, 1 at top
+      const radialNorm = Math.min(1, Math.hypot(tileCx - centerX, tileCy - centerY) / 420);
+      const durationMs = Math.round(500 + r2 * 200);
+      const maxDelay = Math.max(0, ASSEMBLY_DURATION_MS - durationMs);
+      const rawDelay = (verticalNorm * 0.72 + radialNorm * 0.16 + r3 * 0.12) * maxDelay;
+      const delayMs = Math.max(0, Math.min(maxDelay, Math.round(rawDelay)));
+
+      shards.push({
+        sx,
+        sy,
+        sw,
+        sh,
+        startX,
+        startY,
+        startRotation,
+        delayMs,
+        durationMs,
+        blitted: false,
+      });
+    }
+  }
+
+  return shards;
+}
 
 /**
  * Tighter waist-up 3:4 crop on Mohamed's 8K enhanced real photo:
@@ -124,9 +240,13 @@ export const HeroPortraitXRay: React.FC<HeroPortraitXRayProps> = ({ isDark }) =>
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const humanRef = useRef<HTMLCanvasElement | null>(null);
   const androidRef = useRef<HTMLCanvasElement | null>(null);
+  const lockedLayerRef = useRef<HTMLCanvasElement | null>(null);
+  const shardsRef = useRef<RobotShard[]>([]);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
   const [lensActive, setLensActive] = useState(false);
+  const [assemblyPhase, setAssemblyPhase] = useState<RobotAssemblyPhase>('human-hold');
+  const assemblyPhaseRef = useRef<RobotAssemblyPhase>('human-hold');
 
   const stateRef = useRef({
     targetX: CANVAS_W / 2,
@@ -142,6 +262,9 @@ export const HeroPortraitXRay: React.FC<HeroPortraitXRayProps> = ({ isDark }) =>
     rafId: 0,
     running: false,
     time: 0,
+    lastFrameMs: 0,
+    assemblyElapsedMs: 0,
+    assemblyFinished: false,
   });
 
   const drawFrameRef = useRef<(() => void) | null>(null);
@@ -174,6 +297,13 @@ export const HeroPortraitXRay: React.FC<HeroPortraitXRayProps> = ({ isDark }) =>
 
         humanRef.current = humanCutout;
         androidRef.current = androidComposite;
+        const lockedCanvas = document.createElement('canvas');
+        lockedCanvas.width = CANVAS_W;
+        lockedCanvas.height = CANVAS_H;
+        lockedLayerRef.current = lockedCanvas;
+        shardsRef.current = buildRobotShards(humanCutout);
+        stateRef.current.lastFrameMs = 0;
+        stateRef.current.assemblyElapsedMs = 0;
         setReady(true);
         drawFrameRef.current?.();
       }
@@ -186,6 +316,14 @@ export const HeroPortraitXRay: React.FC<HeroPortraitXRayProps> = ({ isDark }) =>
 
   useEffect(() => {
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const skipIntro =
+      reducedMotion || new URLSearchParams(window.location.search).get('autostart') === '1';
+
+    if (skipIntro) {
+      stateRef.current.assemblyFinished = true;
+      assemblyPhaseRef.current = 'assembled';
+      setAssemblyPhase('assembled');
+    }
 
     const traceLiquidBlob = (
       ctx: CanvasRenderingContext2D,
@@ -246,10 +384,160 @@ export const HeroPortraitXRay: React.FC<HeroPortraitXRayProps> = ({ isDark }) =>
       const vx = s.currX - s.trailX;
       const vy = s.currY - s.trailY;
 
-      ctx.clearRect(0, 0, CANVAS_W, CANVAS_H);
-      // Robot android displayed by default; real photo revealed inside the liquid lens
-      ctx.drawImage(android ?? human, 0, 0);
+      if (!s.assemblyFinished) {
+        if (s.lastFrameMs === 0) {
+          s.lastFrameMs = now;
+        } else {
+          // Clamp frame delta to 48ms so startup font/image stalls never skip the real photo or shard assembly
+          const dt = Math.min(48, Math.max(0, now - s.lastFrameMs));
+          s.assemblyElapsedMs += dt;
+          s.lastFrameMs = now;
+        }
+      }
 
+      const elapsedMs = s.assemblyFinished
+        ? ASSEMBLY_HOLD_MS + ASSEMBLY_DURATION_MS + COMPLETION_SWEEP_MS + 10
+        : s.assemblyElapsedMs;
+
+      const timing = computeRobotAssemblyPhase(elapsedMs, ASSEMBLY_HOLD_MS, ASSEMBLY_DURATION_MS);
+      if (timing.phase !== assemblyPhaseRef.current) {
+        assemblyPhaseRef.current = timing.phase;
+        setAssemblyPhase(timing.phase);
+      }
+
+      const totalIntroMs = ASSEMBLY_HOLD_MS + ASSEMBLY_DURATION_MS + COMPLETION_SWEEP_MS;
+      const introActive = !s.assemblyFinished && elapsedMs < totalIntroMs;
+      if (!introActive && !s.assemblyFinished) {
+        s.assemblyFinished = true;
+      }
+
+      ctx.clearRect(0, 0, CANVAS_W, CANVAS_H);
+
+      if (timing.phase === 'human-hold' || !android) {
+        // Phase 1: Mohamed's real 8K photo displayed clearly on arrival
+        ctx.drawImage(human, 0, 0);
+
+        // Subtle anticipatory energy pulse sweeping upward just before robot shards engage
+        if (elapsedMs > ASSEMBLY_HOLD_MS * 0.45 && android) {
+          const scanT = (elapsedMs - ASSEMBLY_HOLD_MS * 0.45) / (ASSEMBLY_HOLD_MS * 0.55);
+          const scanY = CANVAS_H * (1 - scanT * 0.85);
+          const grad = ctx.createLinearGradient(0, scanY - 46, 0, scanY + 46);
+          grad.addColorStop(0, 'rgba(169, 146, 245, 0)');
+          grad.addColorStop(0.5, 'rgba(196, 181, 253, 0.34)');
+          grad.addColorStop(1, 'rgba(169, 146, 245, 0)');
+          ctx.save();
+          ctx.globalCompositeOperation = 'source-atop';
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, scanY - 46, CANVAS_W, 92);
+          ctx.restore();
+        }
+      } else if (timing.phase === 'assembling') {
+        // Phase 2: Real 8K photo stays underneath while small cybernetic pieces fly in & assemble
+        ctx.drawImage(human, 0, 0);
+
+        const activeMs = elapsedMs - ASSEMBLY_HOLD_MS;
+        const shards = shardsRef.current;
+        const lockedCanvas = lockedLayerRef.current;
+        const lockedCtx = lockedCanvas ? lockedCanvas.getContext('2d') : null;
+
+        // Blit newly locked shards ONCE to persistent offscreen layer (eliminates O(N) redraws)
+        if (lockedCanvas && lockedCtx) {
+          for (let i = 0; i < shards.length; i++) {
+            const sh = shards[i];
+            if (sh.blitted) continue;
+            if (activeMs >= sh.delayMs + sh.durationMs) {
+              const bleedW = Math.min(CANVAS_W - sh.sx, sh.sw + 1);
+              const bleedH = Math.min(CANVAS_H - sh.sy, sh.sh + 1);
+              lockedCtx.drawImage(
+                android,
+                sh.sx,
+                sh.sy,
+                bleedW,
+                bleedH,
+                sh.sx,
+                sh.sy,
+                bleedW,
+                bleedH
+              );
+              sh.blitted = true;
+            }
+          }
+          ctx.drawImage(lockedCanvas, 0, 0);
+        }
+
+        // Draw ONLY currently active in-flight micro-shards + recent lock-in flash
+        for (let i = 0; i < shards.length; i++) {
+          const sh = shards[i];
+          if (activeMs <= sh.delayMs) continue;
+
+          if (sh.blitted) {
+            const sinceLock = activeMs - (sh.delayMs + sh.durationMs);
+            if (sinceLock < 180) {
+              const flash = (1 - sinceLock / 180) * 0.28;
+              ctx.fillStyle = `rgba(196, 181, 253, ${flash.toFixed(3)})`;
+              ctx.fillRect(sh.sx, sh.sy, sh.sw, sh.sh);
+            }
+            continue;
+          }
+
+          const st = computeAssemblyPieceState(
+            activeMs,
+            sh.delayMs,
+            sh.durationMs,
+            sh.startX,
+            sh.startY,
+            sh.sx,
+            sh.sy,
+            sh.startRotation
+          );
+          if (!st.visible) continue;
+
+          ctx.save();
+          ctx.globalAlpha = st.opacity;
+          ctx.translate(st.x + sh.sw * 0.5, st.y + sh.sh * 0.5);
+          ctx.rotate(st.rotation);
+          ctx.scale(st.scale, st.scale);
+
+          ctx.drawImage(
+            android,
+            sh.sx,
+            sh.sy,
+            sh.sw,
+            sh.sh,
+            -sh.sw * 0.5,
+            -sh.sh * 0.5,
+            sh.sw,
+            sh.sh
+          );
+
+          // Crisp luminous violet-white micro-fragment border while assembling
+          ctx.strokeStyle = `rgba(224, 212, 255, ${(0.5 + st.flashAlpha * 0.5).toFixed(3)})`;
+          ctx.lineWidth = 1.85;
+          ctx.strokeRect(-sh.sw * 0.5, -sh.sh * 0.5, sh.sw, sh.sh);
+          ctx.restore();
+        }
+      } else {
+        // Phase 3: Seamless full 8K cybernetic robot settled cleanly
+        ctx.drawImage(android, 0, 0);
+
+        // Brief high-craft completion energy sheen right after final shard locks
+        const sweepMs = elapsedMs - (ASSEMBLY_HOLD_MS + ASSEMBLY_DURATION_MS);
+        if (sweepMs >= 0 && sweepMs < COMPLETION_SWEEP_MS) {
+          const t = sweepMs / COMPLETION_SWEEP_MS;
+          const sheenY = CANVAS_H * (1 - t);
+          const grad = ctx.createLinearGradient(0, sheenY - 70, 0, sheenY + 70);
+          grad.addColorStop(0, 'rgba(255, 255, 255, 0)');
+          grad.addColorStop(0.5, `rgba(216, 204, 255, ${((1 - t) * 0.36).toFixed(3)})`);
+          grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+          ctx.save();
+          ctx.globalCompositeOperation = 'source-atop';
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, sheenY - 70, CANVAS_W, 140);
+          ctx.restore();
+        }
+      }
+
+      // Interactive glowing violet liquid lens reveals Mohamed's real 8K photo on touch/hover
       if (s.radius > 1.8 && android) {
         ctx.save();
         traceLiquidBlob(ctx, s.currX, s.currY, s.radius, s.time, vx, vy);
@@ -289,15 +577,16 @@ export const HeroPortraitXRay: React.FC<HeroPortraitXRayProps> = ({ isDark }) =>
         ctx.restore();
       }
 
-      const stillAnimating =
+      const lensAnimating =
         s.pointerInside || s.radius > 1.0 || Math.abs(s.targetRadius - s.radius) > 0.8;
 
-      if (stillAnimating) {
+      if (introActive || lensAnimating) {
+        const frameDelay = introActive ? 16 : 22;
         s.rafId = window.setTimeout(() => {
           if (stateRef.current.running) {
             window.requestAnimationFrame(render);
           }
-        }, 22);
+        }, frameDelay);
       } else {
         s.running = false;
         setLensActive(false);
@@ -313,7 +602,7 @@ export const HeroPortraitXRay: React.FC<HeroPortraitXRayProps> = ({ isDark }) =>
     };
 
     if (ready) {
-      render();
+      drawFrameRef.current();
     }
 
     return () => {
@@ -371,6 +660,7 @@ export const HeroPortraitXRay: React.FC<HeroPortraitXRayProps> = ({ isDark }) =>
     <div
       className="relative flex h-full w-full items-end justify-center select-none"
       data-lens-active={lensActive ? 'true' : 'false'}
+      data-assembly-phase={assemblyPhase}
     >
       {/* Zero-blur radial glow for fast GPU compositing */}
       <div
@@ -387,7 +677,7 @@ export const HeroPortraitXRay: React.FC<HeroPortraitXRayProps> = ({ isDark }) =>
         width={CANVAS_W}
         height={CANVAS_H}
         data-testid="hero-portrait-canvas"
-        aria-label="Interactive 8K cybernetic portrait of Mohamed ELNENY — move cursor or touch portrait to reveal real photo inside the liquid lens"
+        aria-label="Interactive 8K portrait of Mohamed ELNENY — opens with real photo then assembles into cybernetic robot; touch or move cursor to reveal real photo inside the liquid lens"
         onPointerEnter={(e) => updatePointer(e.clientX, e.clientY)}
         onPointerMove={(e) => updatePointer(e.clientX, e.clientY)}
         onPointerDown={(e) => updatePointer(e.clientX, e.clientY)}
@@ -400,3 +690,4 @@ export const HeroPortraitXRay: React.FC<HeroPortraitXRayProps> = ({ isDark }) =>
     </div>
   );
 };
+

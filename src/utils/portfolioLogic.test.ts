@@ -8,6 +8,8 @@ import {
   computeBackgroundKeyAlpha,
   computeChromaGreenKeyPixel,
   computeWorkPortalState,
+  computeRobotAssemblyPhase,
+  computeAssemblyPieceState,
 } from './portfolioLogic';
 import { LEX_ENDPOINTS, PROFILE } from '../data/portfolioData';
 
@@ -151,3 +153,45 @@ test('WORK portal holds steady on arrival and smoothly zooms on continued scroll
   assert.equal(endZoom.textOpacity, 0);
   assert.equal(endZoom.overlayOpacity, 1);
 });
+
+test('Robot assembly holds human photo first, then assembles, then settles cleanly', () => {
+  assert.deepEqual(computeRobotAssemblyPhase(0, 650, 1800), {
+    phase: 'human-hold',
+    progress: 0,
+  });
+  assert.deepEqual(computeRobotAssemblyPhase(650, 650, 1800), {
+    phase: 'human-hold',
+    progress: 0,
+  });
+  const mid = computeRobotAssemblyPhase(1550, 650, 1800);
+  assert.equal(mid.phase, 'assembling');
+  assert.equal(mid.progress, 0.5);
+
+  const done = computeRobotAssemblyPhase(2500, 650, 1800);
+  assert.deepEqual(done, { phase: 'assembled', progress: 1 });
+});
+
+test('Individual robot micro-pieces stay hidden before delay, interpolate smoothly, and lock precisely onto target', () => {
+  const before = computeAssemblyPieceState(100, 200, 500, 10, 20, 300, 400, 0.8);
+  assert.equal(before.visible, false);
+  assert.equal(before.locked, false);
+  assert.equal(before.opacity, 0);
+
+  const mid = computeAssemblyPieceState(450, 200, 500, 10, 20, 300, 400, 0.8);
+  assert.equal(mid.visible, true);
+  assert.equal(mid.locked, false);
+  assert.ok(mid.x > 10 && mid.x < 300);
+  assert.ok(mid.y > 20 && mid.y < 400);
+  assert.ok(mid.scale > 0.32 && mid.scale < 1);
+  assert.ok(mid.rotation > 0 && mid.rotation < 0.8);
+
+  const locked = computeAssemblyPieceState(950, 200, 500, 10, 20, 300, 400, 0.8);
+  assert.equal(locked.visible, true);
+  assert.equal(locked.locked, true);
+  assert.equal(locked.x, 300);
+  assert.equal(locked.y, 400);
+  assert.equal(locked.scale, 1);
+  assert.equal(locked.rotation, 0);
+  assert.equal(locked.opacity, 1);
+});
+

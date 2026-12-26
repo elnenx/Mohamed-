@@ -164,7 +164,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
+      className={`hero-enter-nav fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
         isGlassPill ? 'px-3 pt-4 sm:px-6 sm:pt-4' : 'px-5 pt-6 sm:px-8 sm:pt-5'
       }`}
     >

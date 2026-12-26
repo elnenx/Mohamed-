@@ -30,33 +30,33 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ isDark, onNavigate }) 
           {/* Accessible semantic heading */}
           <h1 className="sr-only">{PROFILE.fullName}</h1>
 
-          {/* Custom-Programmed Tall + Wide Display Name */}
-          <div className="pointer-events-none absolute inset-x-0 top-3 z-20 flex w-full flex-col items-start text-left sm:top-5 md:top-[24%] md:grid md:grid-cols-[1fr_minmax(220px,18vw)_1fr] md:items-start lg:top-[26%]">
-            {/* First Name */}
-            <div className="flex w-full justify-start md:justify-end md:pr-4">
+          {/* Custom-Programmed Equal-Height Tall + Wide Display Name layered behind the portrait for editorial depth */}
+          <div className="pointer-events-none absolute inset-x-0 top-5 z-10 flex w-full flex-col items-start text-left sm:top-6 md:top-[23%] md:grid md:grid-cols-[1fr_minmax(220px,18vw)_1fr] md:items-start lg:top-[25%]">
+            {/* First Name — exact same tall height as second line */}
+            <div className="hero-enter-word-1 flex w-full justify-start md:justify-end md:pr-4">
               <CustomHeroWord
                 text={PROFILE.firstName}
                 isDark={isDark}
                 align="right"
-                scaleY={1.54}
-                className="h-[clamp(74px,11.6dvh,104px)] w-auto md:h-[clamp(86px,9.2vw,134px)]"
+                scaleY={1.74}
+                className="h-[clamp(84px,13.2dvh,118px)] w-auto md:h-[clamp(96px,10.4vw,148px)]"
               />
             </div>
 
             {/* Center spacer aligned with Mohamed ELNENY's face on desktop */}
             <div aria-hidden="true" className="hidden md:block" />
 
-            {/* Last Name (taller vertical stature) + Subtle Role */}
-            <div className="mt-2 flex w-full flex-col items-start md:mt-0 md:items-start md:pl-4">
+            {/* Last Name — matching tall stature; lower half naturally tucks behind portrait on mobile */}
+            <div className="hero-enter-word-2 mt-1 flex w-full flex-col items-start md:mt-0 md:items-start md:pl-4">
               <CustomHeroWord
                 text={PROFILE.lastName}
                 isDark={isDark}
                 align="left"
                 scaleY={1.74}
-                className="h-[clamp(84px,13.4dvh,118px)] w-auto md:h-[clamp(96px,10.4vw,148px)]"
+                className="h-[clamp(84px,13.2dvh,118px)] w-auto md:h-[clamp(96px,10.4vw,148px)]"
               />
               <p
-                className={`mt-2 text-[16.5px] font-medium tracking-[-0.01em] transition-colors duration-400 sm:text-base md:mt-3 ${
+                className={`hero-enter-sub mt-2 hidden text-[16.5px] font-medium tracking-[-0.01em] transition-colors duration-400 md:mt-3 md:block ${
                   isDark
                     ? 'text-[#E2D9F8]/88 drop-shadow-[0_2px_10px_rgba(14,7,38,0.45)]'
                     : 'text-[#312361]/78'
@@ -67,14 +67,25 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ isDark, onNavigate }) 
             </div>
           </div>
 
-          {/* Center Cut-Out 8K Portrait restored to its original lower anchored position */}
-          <div className="pointer-events-auto relative z-10 -mx-5 flex w-[calc(100%+2.5rem)] items-end justify-center self-center md:mx-0 md:w-full md:max-w-[560px] lg:max-w-[620px]">
+          {/* Mobile role subtitle kept cleanly readable above portrait contour */}
+          <p
+            className={`hero-enter-sub pointer-events-none absolute left-0 top-[calc(1.25rem+clamp(84px,13.2dvh,118px)*2+0.55rem)] z-30 text-[15.5px] font-medium tracking-[-0.01em] transition-colors duration-400 md:hidden ${
+              isDark
+                ? 'text-[#F0EBFF]/92 drop-shadow-[0_2px_12px_rgba(14,7,38,0.72)]'
+                : 'text-[#24174E]/88 drop-shadow-[0_1px_10px_rgba(255,255,255,0.85)]'
+            }`}
+          >
+            {PROFILE.role}
+          </p>
+
+          {/* Center Cut-Out 8K Portrait sits in front (z-20) of lower ELNENY text */}
+          <div className="hero-enter-portrait pointer-events-auto relative z-20 -mx-5 flex w-[calc(100%+2.5rem)] items-end justify-center self-center md:mx-0 md:w-full md:max-w-[560px] lg:max-w-[620px]">
             <HeroPortraitXRay isDark={isDark} />
           </div>
         </div>
 
         {/* Raised Safe-Area Bottom Overlay Actions for all mobile screen heights & gesture bars */}
-        <div className="pointer-events-none absolute inset-x-0 bottom-[calc(env(safe-area-inset-bottom,0px)+2.25rem)] z-30 flex w-full items-end justify-between px-5 pb-3 sm:px-8 md:bottom-8 md:pb-9 lg:px-12 lg:pb-11">
+        <div className="hero-enter-cta pointer-events-none absolute inset-x-0 bottom-[calc(env(safe-area-inset-bottom,0px)+2.25rem)] z-30 flex w-full items-end justify-between px-5 pb-3 sm:px-8 md:bottom-8 md:pb-9 lg:px-12 lg:pb-11">
           <div
             className={`pointer-events-auto hidden max-w-[235px] text-sm leading-relaxed font-medium transition-colors duration-400 md:block sm:text-[15px] ${
               isDark ? 'text-[#E9E7F1]/82' : 'text-[#120E1F]/76'
