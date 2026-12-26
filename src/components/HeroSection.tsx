@@ -1,6 +1,7 @@
-import React, { useRef } from 'react';
+import React from 'react';
 import { PROFILE, type SectionId } from '../data/portfolioData';
 import { triggerCvDownload } from '../utils/cvGenerator';
+import { CustomHeroWord } from './CustomHeroWord';
 import { HeroPortraitXRay } from './HeroPortraitXRay';
 import { TopographicBg } from './TopographicBg';
 
@@ -9,58 +10,12 @@ interface HeroSectionProps {
   onNavigate: (sectionId: SectionId) => void;
 }
 
-const MetallicWord: React.FC<{ text: string; isDark: boolean; align?: 'left' | 'right' }> = ({
-  text,
-  isDark,
-  align = 'left',
-}) => {
-  const ref = useRef<HTMLSpanElement>(null);
-
-  const handleMove = (e: React.PointerEvent<HTMLSpanElement>) => {
-    const el = ref.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    el.style.setProperty('--mx', `${e.clientX - rect.left}px`);
-    el.style.setProperty('--my', `${e.clientY - rect.top}px`);
-    el.style.setProperty('--hover-opacity', '1');
-  };
-
-  const handleLeave = () => {
-    const el = ref.current;
-    if (!el) return;
-    el.style.setProperty('--hover-opacity', '0');
-  };
-
-  return (
-    <span
-      ref={ref}
-      onPointerMove={handleMove}
-      onPointerLeave={handleLeave}
-      className={`hero-name-metallic hero-name-tall font-hero pointer-events-auto cursor-default select-none font-black leading-[0.84] tracking-[-0.025em] ${
-        isDark
-          ? 'drop-shadow-[0_6px_22px_rgba(14,7,38,0.45)]'
-          : 'drop-shadow-[0_4px_16px_rgba(255,255,255,0.65)]'
-      } ${align === 'right' ? 'text-left md:text-right' : 'text-left'}`}
-      style={
-        {
-          '--hero-ink': isDark ? '#F5F3FF' : '#120E1F',
-        } as React.CSSProperties
-      }
-    >
-      {text}
-      <span aria-hidden="true" className="hero-name-metallic-overlay">
-        {text}
-      </span>
-    </span>
-  );
-};
-
 export const HeroSection: React.FC<HeroSectionProps> = ({ isDark, onNavigate }) => {
   return (
     <section
       id="hero"
       aria-label="Introduction"
-      className="relative flex h-[100dvh] min-h-[600px] w-full flex-col justify-end overflow-hidden pt-[68px] transition-colors duration-400 sm:pt-[76px] md:h-auto md:min-h-screen md:pt-20"
+      className="relative flex h-[100dvh] min-h-[580px] w-full flex-col justify-end overflow-hidden pt-[70px] transition-colors duration-400 sm:pt-[80px] md:h-auto md:min-h-screen md:pt-20"
       style={{
         background: isDark
           ? 'radial-gradient(ellipse 92% 68% at 46% 52%, #5038A4 0%, #3A2580 50%, #26175A 100%)'
@@ -69,31 +24,40 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ isDark, onNavigate }) 
     >
       <TopographicBg variant={isDark ? 'hero-dark' : 'hero-light'} />
 
-      {/* Main Split Name (Desktop) / Bold Tall+Wide Left Name Seamlessly Flowing onto Cutout Portrait (Mobile) */}
+      {/* Main Split Name (Desktop) / Custom-Programmed Tall + Wide Name (Mobile) + Bottom-Anchored 8K Cutout Portrait */}
       <div className="relative z-10 mx-auto flex w-full max-w-[1380px] flex-1 flex-col justify-end px-5 sm:px-8 lg:px-12">
         <div className="pointer-events-none relative flex flex-1 flex-col items-center justify-end">
-          {/* Bold Tall + Wide Display Name — shifted lower so it flows seamlessly into/over portrait top with zero gap */}
-          <div className="pointer-events-none absolute inset-x-0 top-5 z-20 flex w-full flex-col items-start text-left sm:top-7 md:top-[28%] md:grid md:grid-cols-[1fr_minmax(220px,18vw)_1fr] md:items-start lg:top-[30%]">
+          {/* Accessible semantic heading */}
+          <h1 className="sr-only">{PROFILE.fullName}</h1>
+
+          {/* Custom-Programmed Tall + Wide Display Name */}
+          <div className="pointer-events-none absolute inset-x-0 top-3 z-20 flex w-full flex-col items-start text-left sm:top-5 md:top-[24%] md:grid md:grid-cols-[1fr_minmax(220px,18vw)_1fr] md:items-start lg:top-[26%]">
             {/* First Name */}
-            <h1 className="flex flex-col items-start md:items-end md:pr-4">
-              <span className="text-[clamp(3.65rem,16.2vw,5.15rem)] leading-[0.84] md:text-[clamp(3.85rem,6.9vw,6.6rem)]">
-                <MetallicWord text={PROFILE.firstName} isDark={isDark} align="right" />
-              </span>
-            </h1>
+            <div className="flex w-full justify-start md:justify-end md:pr-4">
+              <CustomHeroWord
+                text={PROFILE.firstName}
+                isDark={isDark}
+                align="right"
+                className="h-[clamp(74px,11.6dvh,104px)] w-auto md:h-[clamp(86px,9.2vw,136px)]"
+              />
+            </div>
 
             {/* Center spacer aligned with Mohamed Ali's face on desktop */}
             <div aria-hidden="true" className="hidden md:block" />
 
             {/* Last Name + Subtle Role */}
-            <div className="mt-3.5 flex flex-col items-start sm:mt-4 md:mt-0 md:items-start md:pl-4">
-              <span className="text-[clamp(3.65rem,16.2vw,5.15rem)] leading-[0.84] md:text-[clamp(3.85rem,6.9vw,6.6rem)]">
-                <MetallicWord text={PROFILE.lastName} isDark={isDark} align="left" />
-              </span>
+            <div className="mt-2 flex w-full flex-col items-start md:mt-0 md:items-start md:pl-4">
+              <CustomHeroWord
+                text={PROFILE.lastName}
+                isDark={isDark}
+                align="left"
+                className="h-[clamp(74px,11.6dvh,104px)] w-auto md:h-[clamp(86px,9.2vw,136px)]"
+              />
               <p
-                className={`mt-5 text-[16.5px] font-medium tracking-[-0.01em] transition-colors duration-400 sm:text-base md:mt-6 ${
+                className={`mt-2 text-[16.5px] font-medium tracking-[-0.01em] transition-colors duration-400 sm:text-base md:mt-3 ${
                   isDark
-                    ? 'text-[#E2D9F8]/90 drop-shadow-[0_2px_10px_rgba(14,7,38,0.5)]'
-                    : 'text-[#312361]/80'
+                    ? 'text-[#E2D9F8]/88 drop-shadow-[0_2px_10px_rgba(14,7,38,0.45)]'
+                    : 'text-[#312361]/78'
                 }`}
               >
                 {PROFILE.role}
@@ -101,14 +65,14 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ isDark, onNavigate }) 
             </div>
           </div>
 
-          {/* Center Cut-Out 8K Portrait with Exact 1:1 Pixel-Locked X-Ray Android Lens */}
-          <div className="pointer-events-auto relative z-10 -mx-5 flex w-[calc(100%+2.5rem)] items-end justify-center self-center pb-5 sm:pb-6 md:mx-0 md:w-full md:max-w-[580px] md:pb-0 lg:max-w-[640px]">
+          {/* Center Cut-Out 8K Portrait restored to its original lower anchored position */}
+          <div className="pointer-events-auto relative z-10 -mx-5 flex w-[calc(100%+2.5rem)] items-end justify-center self-center md:mx-0 md:w-full md:max-w-[560px] lg:max-w-[620px]">
             <HeroPortraitXRay isDark={isDark} />
           </div>
         </div>
 
         {/* Raised Safe-Area Bottom Overlay Actions for all mobile screen heights & gesture bars */}
-        <div className="pointer-events-none absolute inset-x-0 bottom-[calc(env(safe-area-inset-bottom,0px)+2.75rem)] z-30 flex w-full items-end justify-between px-5 pb-3 sm:px-8 md:bottom-8 md:pb-9 lg:px-12 lg:pb-11">
+        <div className="pointer-events-none absolute inset-x-0 bottom-[calc(env(safe-area-inset-bottom,0px)+2.25rem)] z-30 flex w-full items-end justify-between px-5 pb-3 sm:px-8 md:bottom-8 md:pb-9 lg:px-12 lg:pb-11">
           <div
             className={`pointer-events-auto hidden max-w-[235px] text-sm leading-relaxed font-medium transition-colors duration-400 md:block sm:text-[15px] ${
               isDark ? 'text-[#E9E7F1]/82' : 'text-[#120E1F]/76'

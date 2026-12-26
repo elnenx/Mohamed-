@@ -391,7 +391,7 @@ export const HeroPortraitXRay: React.FC<HeroPortraitXRayProps> = ({ isDark }) =>
         onPointerMove={(e) => updatePointer(e.clientX, e.clientY)}
         onPointerDown={(e) => updatePointer(e.clientX, e.clientY)}
         onPointerLeave={handlePointerLeave}
-        className={`relative z-10 h-[75dvh] min-h-[420px] max-h-[670px] w-auto max-w-none cursor-crosshair object-contain object-bottom transition-opacity duration-300 sm:h-[640px] sm:max-h-none md:h-[640px] md:max-w-full lg:h-[84vh] lg:max-h-[780px] ${
+        className={`relative z-10 h-[65dvh] min-h-[380px] max-h-[590px] w-auto max-w-none cursor-crosshair object-contain object-bottom transition-opacity duration-300 sm:h-[590px] sm:max-h-none md:h-[600px] md:max-w-full lg:h-[79vh] lg:max-h-[730px] ${
           ready ? 'opacity-100' : 'opacity-0'
         }`}
         style={{ touchAction: 'pan-y' }}
