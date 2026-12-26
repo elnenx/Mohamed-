@@ -2,7 +2,7 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-hero: "Barlow Condensed", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-hero: "Barlow", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --font-brand: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Syne", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
@@ -27,17 +27,25 @@
   font-family: var(--font-hero);
 }
 
+.hero-name-tall {
+  display: inline-block;
+  transform: scaleY(1.22);
+  transform-origin: top left;
+}
+
+@media (min-width: 768px) {
+  .hero-name-tall {
+    transform: scaleY(1.18);
+    transform-origin: center;
+  }
+}
+
 .font-brand {
   font-family: var(--font-brand);
 }
 
 .font-display {
   font-family: var(--font-display);
-}
-
-.section-perf {
-  content-visibility: auto;
-  contain-intrinsic-size: 1px 860px;
 }
 
 .font-mono-tabular {

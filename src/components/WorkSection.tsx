@@ -8,7 +8,7 @@ import {
   type LexRole,
   type WorkProject,
 } from '../data/portfolioData';
-import { evaluateLexEndpoint } from '../utils/portfolioLogic';
+import { computeWorkPortalState, evaluateLexEndpoint } from '../utils/portfolioLogic';
 import { ProjectModal, type ModalProject } from './ProjectModal';
 import { TopographicBg } from './TopographicBg';
 
@@ -86,10 +86,8 @@ export const WorkSection: React.FC<{ isDark: boolean }> = ({ isDark }) => {
   const lightTint = WORK_PROJECTS[activeCardIdx]?.pageTint ?? '#EFEBF8';
   const activeBg = isDark ? '#150F2E' : lightTint;
 
-  // Portal transition math: 1x -> 12x zoom
-  const portalScale = 1 + Math.pow(zoomProgress, 1.8) * 11;
-  const portalOpacity = zoomProgress > 0.72 ? Math.max(0, 1 - (zoomProgress - 0.72) / 0.28) : 1;
-  const portalLightOverlay = Math.max(0, Math.min(1, (zoomProgress - 0.52) / 0.36));
+  // Stationary-then-zooming portal state: holds steady on arrival (0..0.34), animates cleanly on scroll
+  const portal = computeWorkPortalState(zoomProgress);
 
   const renderCardRight = (project: WorkProject) => {
     if (project.interactive === 'lex-rbac') {
@@ -179,7 +177,7 @@ export const WorkSection: React.FC<{ isDark: boolean }> = ({ isDark }) => {
           <img
             src={project.image}
             alt={project.imageAlt ?? `${project.name} preview`}
-            loading="lazy"
+            loading="eager"
             decoding="async"
             referrerPolicy="no-referrer"
             className={`h-full w-full flex-1 object-cover transition-[filter] duration-500 showcase-motion-playing ${
@@ -233,10 +231,12 @@ export const WorkSection: React.FC<{ isDark: boolean }> = ({ isDark }) => {
 
   return (
     <section id="work" aria-label="Selected work">
-      {/* Giant Zooming "WORK" Portal Transition */}
+      {/* Stationary-on-Arrival then Scroll-Animated "WORK" Portal */}
       <div
         ref={portalRef}
-        className={`relative h-[130vh] transition-colors duration-400 ${
+        data-testid="work-portal"
+        data-work-phase={portal.phase}
+        className={`relative h-[155vh] transition-colors duration-400 sm:h-[170vh] ${
           isDark ? 'bg-[#110D24]' : 'bg-[#EFEBF8]'
         }`}
       >
@@ -247,16 +247,16 @@ export const WorkSection: React.FC<{ isDark: boolean }> = ({ isDark }) => {
             className="pointer-events-none absolute inset-0 transition-opacity duration-150"
             style={{
               backgroundColor: activeBg,
-              opacity: portalLightOverlay,
+              opacity: portal.overlayOpacity,
             }}
           />
           <h2
-            className={`font-hero relative z-10 select-none text-[clamp(6.2rem,28vw,22rem)] leading-none font-extrabold tracking-[-0.02em] will-change-transform ${
+            className={`font-hero relative z-10 select-none text-[clamp(6.2rem,28vw,22rem)] leading-none font-black tracking-[-0.025em] will-change-transform ${
               isDark ? 'text-white' : 'text-[#120E1F]'
             }`}
             style={{
-              transform: `scale(${portalScale})`,
-              opacity: portalOpacity,
+              transform: `scale(${portal.scale})`,
+              opacity: portal.textOpacity,
             }}
           >
             WORK
@@ -421,7 +421,7 @@ export const WorkSection: React.FC<{ isDark: boolean }> = ({ isDark }) => {
                       <img
                         src={item.image}
                         alt={item.imageAlt}
-                        loading="lazy"
+                        loading="eager"
                         decoding="async"
                         referrerPolicy="no-referrer"
                         className="h-full w-full object-cover"
@@ -447,6 +447,7 @@ export const WorkSection: React.FC<{ isDark: boolean }> = ({ isDark }) => {
 
       <ProjectModal
         selected={modalProject}
+        isDark={isDark}
         onClose={() => setModalProject(null)}
       />
     </section>

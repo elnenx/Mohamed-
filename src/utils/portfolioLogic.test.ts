@@ -7,6 +7,7 @@ import {
   getActiveSectionFromOffsets,
   computeBackgroundKeyAlpha,
   computeChromaGreenKeyPixel,
+  computeWorkPortalState,
 } from './portfolioLogic';
 import { LEX_ENDPOINTS, PROFILE } from '../data/portfolioData';
 
@@ -125,4 +126,28 @@ test('Chroma-key green matte removes neon green cleanly while preserving white t
   const fringe = computeChromaGreenKeyPixel(30, 72, 28); // soft hair edge
   assert.ok(fringe.alpha > 0 && fringe.alpha < 255);
   assert.ok(fringe.g <= 34); // green spill suppressed
+});
+
+test('WORK portal holds steady on arrival and smoothly zooms on continued scroll', () => {
+  const onArrive = computeWorkPortalState(0);
+  const stillHolding = computeWorkPortalState(0.3);
+  assert.deepEqual(onArrive, {
+    phase: 'steady',
+    scale: 1,
+    textOpacity: 1,
+    overlayOpacity: 0,
+  });
+  assert.equal(stillHolding.phase, 'steady');
+  assert.equal(stillHolding.scale, 1);
+
+  const midZoom = computeWorkPortalState(0.7);
+  assert.equal(midZoom.phase, 'animating');
+  assert.ok(midZoom.scale > 2 && midZoom.scale < 8);
+  assert.equal(midZoom.textOpacity, 1);
+
+  const endZoom = computeWorkPortalState(1);
+  assert.equal(endZoom.phase, 'animating');
+  assert.ok(endZoom.scale >= 10);
+  assert.equal(endZoom.textOpacity, 0);
+  assert.equal(endZoom.overlayOpacity, 1);
 });

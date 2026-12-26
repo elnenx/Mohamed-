@@ -88,8 +88,9 @@ function buildCutoutCanvas(img: HTMLImageElement): HTMLCanvasElement {
 }
 
 /**
- * Builds the 8K obsidian-titanium & carbon-weave android canvas locked
- * strictly inside Mohamed's exact real-photo silhouette and facial landmarks.
+ * Builds the 8K obsidian-titanium & carbon-weave android canvas using the EXACT
+ * SAME crop and chroma-key matte as Mohamed's real photo, then locks pixels
+ * strictly inside his exact silhouette for 1:1 pixel-for-pixel X-Ray registration.
  */
 function buildAndroidCompositeCanvas(
   humanCutout: HTMLCanvasElement,
@@ -105,17 +106,8 @@ function buildAndroidCompositeCanvas(
   ctx.imageSmoothingQuality = 'high';
 
   if (androidImg && androidImg.naturalWidth > 0) {
-    // Exact landmark-solved alignment: matches robot head center (0.505), hair top (0.058),
-    // and HUD eye line (0.285) onto human cropped canvas (center 0.580, hair 0.056, eyes 0.266).
-    const drawScale = 0.91;
-    const drawW = CANVAS_W * drawScale;
-    const drawH = CANVAS_H * drawScale;
-    const drawX = CANVAS_W * 0.12;
-    const drawY = CANVAS_H * 0.007;
-
-    ctx.fillStyle = '#090616';
-    ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
-    ctx.drawImage(androidImg, drawX, drawY, drawW, drawH);
+    const androidCutout = buildCutoutCanvas(androidImg);
+    ctx.drawImage(androidCutout, 0, 0);
   } else {
     ctx.drawImage(humanCutout, 0, 0);
   }
@@ -399,7 +391,7 @@ export const HeroPortraitXRay: React.FC<HeroPortraitXRayProps> = ({ isDark }) =>
         onPointerMove={(e) => updatePointer(e.clientX, e.clientY)}
         onPointerDown={(e) => updatePointer(e.clientX, e.clientY)}
         onPointerLeave={handlePointerLeave}
-        className={`relative z-10 h-[66dvh] min-h-[380px] max-h-[600px] w-auto max-w-none cursor-crosshair object-contain object-bottom transition-opacity duration-300 sm:h-[600px] sm:max-h-none md:h-[620px] md:max-w-full lg:h-[82vh] lg:max-h-[760px] ${
+        className={`relative z-10 h-[75dvh] min-h-[420px] max-h-[670px] w-auto max-w-none cursor-crosshair object-contain object-bottom transition-opacity duration-300 sm:h-[640px] sm:max-h-none md:h-[640px] md:max-w-full lg:h-[84vh] lg:max-h-[780px] ${
           ready ? 'opacity-100' : 'opacity-0'
         }`}
         style={{ touchAction: 'pan-y' }}

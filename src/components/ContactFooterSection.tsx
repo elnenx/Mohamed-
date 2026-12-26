@@ -71,7 +71,7 @@ export const ContactFooterSection: React.FC<ContactFooterSectionProps> = ({
           setFooterVisible(true);
         }
       },
-      { threshold: 0.15 }
+      { rootMargin: '0px 0px 240px 0px', threshold: 0.01 }
     );
     observer.observe(el);
     return () => observer.disconnect();
@@ -128,7 +128,7 @@ export const ContactFooterSection: React.FC<ContactFooterSectionProps> = ({
   return (
     <div
       id="contact"
-      className={`section-perf relative transition-colors duration-400 ${
+      className={`relative transition-colors duration-400 ${
         isDark ? 'bg-[#110D24] text-[#F5F3FF]' : 'bg-[#EAE6F6] text-[#120E1F]'
       }`}
     >
@@ -496,8 +496,8 @@ export const ContactFooterSection: React.FC<ContactFooterSectionProps> = ({
           <p
             className="footer-wordmark-3d font-hero w-full text-center text-[clamp(4.4rem,19vw,16.5rem)] leading-[0.86] font-extrabold tracking-[-0.02em] whitespace-nowrap select-none transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]"
             style={{
-              transform: footerVisible ? 'translateY(0)' : 'translateY(42%)',
-              opacity: footerVisible ? 1 : 0.2,
+              transform: footerVisible ? 'translateY(0)' : 'translateY(14%)',
+              opacity: footerVisible ? 1 : 0.78,
             }}
           >
             {PROFILE.fullName}

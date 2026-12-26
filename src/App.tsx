@@ -8,7 +8,7 @@ import { Navbar } from './components/Navbar';
 import { SkillsSection } from './components/SkillsSection';
 import { WavyDivider } from './components/WavyDivider';
 import { WorkSection } from './components/WorkSection';
-import type { SectionId } from './data/portfolioData';
+import { MORE_BUILDS, WORK_PROJECTS, type SectionId } from './data/portfolioData';
 import { getActiveSectionFromOffsets } from './utils/portfolioLogic';
 
 const TRACKED_SECTIONS: SectionId[] = [
@@ -34,6 +34,29 @@ export default function App() {
       root.classList.remove('dark');
     }
   }, [isDark]);
+
+  // Eagerly preload and decode all below-the-fold project assets on startup so scrolling never feels like loading
+  useEffect(() => {
+    const srcs = [
+      ...WORK_PROJECTS.map((p) => p.image),
+      ...MORE_BUILDS.map((b) => b.image),
+    ].filter((s): s is string => Boolean(s));
+
+    const imgs = srcs.map((src) => {
+      const img = new Image();
+      img.decoding = 'async';
+      img.referrerPolicy = 'no-referrer';
+      img.src = src;
+      if (typeof img.decode === 'function') {
+        img.decode().catch(() => {});
+      }
+      return img;
+    });
+
+    return () => {
+      imgs.length = 0;
+    };
+  }, []);
 
   // Lenis smooth scrolling on-demand RAF (zero idle CPU, respects prefers-reduced-motion)
   const wakeLenisRef = useRef<() => void>(() => {});
@@ -131,7 +154,7 @@ export default function App() {
         return;
       }
       const target = document.getElementById(sectionId);
-      scrollToElement(target, sectionId === 'work' ? 10 : -12);
+      scrollToElement(target, sectionId === 'work' ? 0 : -12);
     },
     [scrollToElement]
   );
@@ -160,10 +183,11 @@ export default function App() {
       <main>
         <HeroSection isDark={isDark} onNavigate={handleNavigate} />
 
-        {/* Organic hand-drawn wavy edge between Hero and About */}
+        {/* Organic hand-drawn wavy edge overlaid cleanly on Hero bottom with zero seam */}
         <WavyDivider
-          topColor={isDark ? '#26175A' : '#E1DAF3'}
+          topColor="transparent"
           bottomColor={isDark ? '#110D24' : '#F6F5FB'}
+          className="z-30 -mt-10 sm:-mt-14 md:-mt-16"
         />
 
         <AboutSection isDark={isDark} onNavigate={handleNavigate} />

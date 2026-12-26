@@ -160,12 +160,12 @@ export const Navbar: React.FC<NavbarProps> = ({
   };
 
   const isGlassPill = scrolled;
-  const barDarkText = isGlassPill ? !isDark : !isDark;
+  const barDarkText = !isDark;
 
   return (
     <header
       className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
-        isGlassPill ? 'px-3 pt-3 sm:px-6 sm:pt-4' : 'px-5 pt-6 sm:px-8 sm:pt-5'
+        isGlassPill ? 'px-3 pt-4 sm:px-6 sm:pt-4' : 'px-5 pt-6 sm:px-8 sm:pt-5'
       }`}
     >
       <div
@@ -187,7 +187,11 @@ export const Navbar: React.FC<NavbarProps> = ({
           aria-label="MA, back to top"
         >
           <span className="relative inline-flex flex-col items-center">
-            <span className="pointer-events-none absolute -top-[23px] left-1/2 -translate-x-1/2 md:hidden">
+            <span
+              className={`pointer-events-none absolute left-1/2 -translate-x-1/2 transition-all duration-300 md:hidden ${
+                isGlassPill ? '-top-[19px] scale-[0.8]' : '-top-[23px] scale-100'
+              }`}
+            >
               <CurlyRobotMascot size="md" idPrefix="mob-bot" />
             </span>
             <span className="font-brand text-[26px] leading-none font-extrabold tracking-[-0.04em] sm:text-[24px]">

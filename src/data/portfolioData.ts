@@ -120,7 +120,7 @@ export const PROFILE = {
     },
   ],
   portraitSrc: '/src/assets/images/mohamed_8k_green_key_1798242815497.jpg',
-  androidSrc: '/src/assets/images/mohamed_8k_android_locked_1798242857992.jpg',
+  androidSrc: '/src/assets/images/mohamed_8k_android_exact_match_1798244248412.jpg',
 };
 
 export const NAV_LINKS: { id: Exclude<SectionId, 'hero' | 'contact'>; label: string }[] = [

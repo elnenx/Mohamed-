@@ -55,7 +55,7 @@ export const SkillsSection: React.FC<SkillsSectionProps> = ({ isDark, onJumpToPr
     <section
       id="skills"
       aria-label="Skills and technology stack"
-      className={`section-perf relative py-24 transition-colors duration-400 sm:py-32 ${
+      className={`relative py-24 transition-colors duration-400 sm:py-32 ${
         isDark ? 'bg-[#110D24] text-[#F5F3FF]' : 'bg-[#EFEBF8] text-[#120E1F]'
       }`}
     >
@@ -222,7 +222,7 @@ export const SkillsSection: React.FC<SkillsSectionProps> = ({ isDark, onJumpToPr
               </div>
 
               {/* Exploded 3-Layer Stack */}
-              <div className="relative h-[360px] w-full max-w-[440px] sm:h-[400px]">
+              <div className="relative h-[340px] w-full max-w-[440px] origin-center scale-[0.88] sm:h-[400px] sm:scale-100">
                 {/* LAYER 2 (Bottom): Database Tables */}
                 <button
                   type="button"
@@ -342,7 +342,7 @@ export const SkillsSection: React.FC<SkillsSectionProps> = ({ isDark, onJumpToPr
                   <img
                     src="/src/assets/images/project_ecommerce_1798226165670.jpg"
                     alt="Front-end React UI storefront preview layer"
-                    loading="lazy"
+                    loading="eager"
                     decoding="async"
                     referrerPolicy="no-referrer"
                     className="h-full w-full object-cover object-top"

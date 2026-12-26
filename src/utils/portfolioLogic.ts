@@ -151,3 +151,44 @@ export function computeChromaGreenKeyPixel(
 
   return { r, g: outG, b, alpha };
 }
+
+export interface WorkPortalState {
+  phase: 'steady' | 'animating';
+  scale: number;
+  textOpacity: number;
+  overlayOpacity: number;
+}
+
+/**
+ * Keeps the "WORK" display word stationary (scale=1, opacity=1) throughout the
+ * initial arrival hold zone (0..0.34), then smoothly triggers the zoom-portal
+ * animation and background crossfade as the user scrolls deeper (0.34..1.0).
+ */
+export function computeWorkPortalState(progress: number): WorkPortalState {
+  const p = Math.max(0, Math.min(1, progress));
+  const holdEnd = 0.34;
+
+  if (p <= holdEnd) {
+    return {
+      phase: 'steady',
+      scale: 1,
+      textOpacity: 1,
+      overlayOpacity: 0,
+    };
+  }
+
+  const animT = (p - holdEnd) / (1 - holdEnd); // 0..1
+  const scale = Number((1 + Math.pow(animT, 1.85) * 9.5).toFixed(3));
+  const textOpacity =
+    animT > 0.68 ? Number(Math.max(0, 1 - (animT - 0.68) / 0.32).toFixed(3)) : 1;
+  const overlayOpacity = Number(
+    Math.max(0, Math.min(1, (animT - 0.35) / 0.5)).toFixed(3)
+  );
+
+  return {
+    phase: 'animating',
+    scale,
+    textOpacity,
+    overlayOpacity,
+  };
+}

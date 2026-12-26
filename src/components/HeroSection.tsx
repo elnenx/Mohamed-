@@ -36,9 +36,11 @@ const MetallicWord: React.FC<{ text: string; isDark: boolean; align?: 'left' | '
       ref={ref}
       onPointerMove={handleMove}
       onPointerLeave={handleLeave}
-      className={`hero-name-metallic font-hero cursor-default select-none font-extrabold leading-[0.86] tracking-[-0.015em] ${
-        align === 'right' ? 'text-left md:text-right' : 'text-left'
-      }`}
+      className={`hero-name-metallic hero-name-tall font-hero pointer-events-auto cursor-default select-none font-black leading-[0.84] tracking-[-0.025em] ${
+        isDark
+          ? 'drop-shadow-[0_6px_22px_rgba(14,7,38,0.45)]'
+          : 'drop-shadow-[0_4px_16px_rgba(255,255,255,0.65)]'
+      } ${align === 'right' ? 'text-left md:text-right' : 'text-left'}`}
       style={
         {
           '--hero-ink': isDark ? '#F5F3FF' : '#120E1F',
@@ -58,7 +60,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ isDark, onNavigate }) 
     <section
       id="hero"
       aria-label="Introduction"
-      className="relative flex h-[100dvh] min-h-[580px] w-full flex-col justify-between overflow-hidden pt-[76px] transition-colors duration-400 sm:pt-[86px] md:h-auto md:min-h-screen md:pt-20"
+      className="relative flex h-[100dvh] min-h-[600px] w-full flex-col justify-end overflow-hidden pt-[68px] transition-colors duration-400 sm:pt-[76px] md:h-auto md:min-h-screen md:pt-20"
       style={{
         background: isDark
           ? 'radial-gradient(ellipse 92% 68% at 46% 52%, #5038A4 0%, #3A2580 50%, #26175A 100%)'
@@ -67,14 +69,14 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ isDark, onNavigate }) 
     >
       <TopographicBg variant={isDark ? 'hero-dark' : 'hero-light'} />
 
-      {/* Main Split Name (Desktop) / Bold Tall Stacked Left Name (Mobile) + Cutout Portrait */}
-      <div className="relative z-10 mx-auto flex w-full max-w-[1380px] flex-1 flex-col justify-between px-5 sm:px-8 md:justify-end lg:px-12">
-        <div className="pointer-events-none relative flex flex-1 flex-col justify-between md:items-center md:justify-end">
-          {/* Bold Tall Display Name */}
-          <div className="pointer-events-auto relative z-10 mt-0.5 flex w-full flex-col items-start text-left md:absolute md:inset-x-0 md:top-[26%] md:mt-0 md:grid md:grid-cols-[1fr_minmax(220px,18vw)_1fr] md:items-start lg:top-[28%]">
+      {/* Main Split Name (Desktop) / Bold Tall+Wide Left Name Seamlessly Flowing onto Cutout Portrait (Mobile) */}
+      <div className="relative z-10 mx-auto flex w-full max-w-[1380px] flex-1 flex-col justify-end px-5 sm:px-8 lg:px-12">
+        <div className="pointer-events-none relative flex flex-1 flex-col items-center justify-end">
+          {/* Bold Tall + Wide Display Name — shifted lower so it flows seamlessly into/over portrait top with zero gap */}
+          <div className="pointer-events-none absolute inset-x-0 top-5 z-20 flex w-full flex-col items-start text-left sm:top-7 md:top-[28%] md:grid md:grid-cols-[1fr_minmax(220px,18vw)_1fr] md:items-start lg:top-[30%]">
             {/* First Name */}
             <h1 className="flex flex-col items-start md:items-end md:pr-4">
-              <span className="text-[clamp(4.15rem,19.2vw,5.4rem)] leading-[0.86] md:text-[clamp(4.2rem,7.8vw,7.4rem)]">
+              <span className="text-[clamp(3.65rem,16.2vw,5.15rem)] leading-[0.84] md:text-[clamp(3.85rem,6.9vw,6.6rem)]">
                 <MetallicWord text={PROFILE.firstName} isDark={isDark} align="right" />
               </span>
             </h1>
@@ -83,13 +85,15 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ isDark, onNavigate }) 
             <div aria-hidden="true" className="hidden md:block" />
 
             {/* Last Name + Subtle Role */}
-            <div className="flex flex-col items-start md:items-start md:pl-4">
-              <span className="text-[clamp(4.15rem,19.2vw,5.4rem)] leading-[0.86] md:text-[clamp(4.2rem,7.8vw,7.4rem)]">
+            <div className="mt-3.5 flex flex-col items-start sm:mt-4 md:mt-0 md:items-start md:pl-4">
+              <span className="text-[clamp(3.65rem,16.2vw,5.15rem)] leading-[0.84] md:text-[clamp(3.85rem,6.9vw,6.6rem)]">
                 <MetallicWord text={PROFILE.lastName} isDark={isDark} align="left" />
               </span>
               <p
-                className={`mt-2.5 text-[17px] font-medium tracking-[-0.01em] transition-colors duration-400 sm:text-base md:mt-3 ${
-                  isDark ? 'text-[#C8BBE8]/82' : 'text-[#312361]/68'
+                className={`mt-5 text-[16.5px] font-medium tracking-[-0.01em] transition-colors duration-400 sm:text-base md:mt-6 ${
+                  isDark
+                    ? 'text-[#E2D9F8]/90 drop-shadow-[0_2px_10px_rgba(14,7,38,0.5)]'
+                    : 'text-[#312361]/80'
                 }`}
               >
                 {PROFILE.role}
@@ -97,14 +101,14 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ isDark, onNavigate }) 
             </div>
           </div>
 
-          {/* Center Cut-Out 8K Portrait with Upgraded Pose-Locked X-Ray Android Lens */}
-          <div className="pointer-events-auto relative z-20 -mx-5 mt-auto flex w-[calc(100%+2.5rem)] items-end justify-center self-center md:mx-0 md:mt-0 md:w-full md:max-w-[560px] lg:max-w-[620px]">
+          {/* Center Cut-Out 8K Portrait with Exact 1:1 Pixel-Locked X-Ray Android Lens */}
+          <div className="pointer-events-auto relative z-10 -mx-5 flex w-[calc(100%+2.5rem)] items-end justify-center self-center pb-5 sm:pb-6 md:mx-0 md:w-full md:max-w-[580px] md:pb-0 lg:max-w-[640px]">
             <HeroPortraitXRay isDark={isDark} />
           </div>
         </div>
 
         {/* Raised Safe-Area Bottom Overlay Actions for all mobile screen heights & gesture bars */}
-        <div className="pointer-events-none absolute inset-x-0 bottom-[calc(env(safe-area-inset-bottom,0px)+1.5rem)] z-30 flex w-full items-end justify-between px-5 pb-3 sm:px-8 md:bottom-0 md:pb-9 lg:px-12 lg:pb-11">
+        <div className="pointer-events-none absolute inset-x-0 bottom-[calc(env(safe-area-inset-bottom,0px)+2.75rem)] z-30 flex w-full items-end justify-between px-5 pb-3 sm:px-8 md:bottom-8 md:pb-9 lg:px-12 lg:pb-11">
           <div
             className={`pointer-events-auto hidden max-w-[235px] text-sm leading-relaxed font-medium transition-colors duration-400 md:block sm:text-[15px] ${
               isDark ? 'text-[#E9E7F1]/82' : 'text-[#120E1F]/76'

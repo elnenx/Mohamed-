@@ -27,7 +27,7 @@ export const EducationSection: React.FC<EducationSectionProps> = ({ isDark }) =>
           observer.disconnect();
         }
       },
-      { threshold: 0.2 }
+      { rootMargin: '0px 0px 240px 0px', threshold: 0.01 }
     );
 
     observer.observe(el);
@@ -39,7 +39,7 @@ export const EducationSection: React.FC<EducationSectionProps> = ({ isDark }) =>
       id="education"
       ref={sectionRef}
       aria-label="Education"
-      className={`section-perf relative overflow-hidden py-24 transition-colors duration-400 sm:py-32 ${
+      className={`relative overflow-hidden py-24 transition-colors duration-400 sm:py-32 ${
         isDark ? 'bg-[#150F2E] text-[#F5F3FF]' : 'bg-[#F6F5FB] text-[#120E1F]'
       }`}
     >
